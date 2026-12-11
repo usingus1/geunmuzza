@@ -215,7 +215,7 @@ input.autov{color:var(--muted);font-style:italic}
 .cntauto{display:flex;flex-wrap:wrap;gap:6px}.detpanel #cntClear{align-self:flex-start}
 .grid td.dcell{min-width:200px;max-width:260px;padding:2px 4px}
 .grid button.detbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 6px;border-radius:6px;font-size:11px;text-align:left}
-.grid .dsum{display:flex;flex-wrap:wrap;gap:3px}.grid .dsum em{font-style:normal;background:var(--surface2);border-radius:4px;padding:0 4px;line-height:18px;white-space:nowrap}
+.grid .dsum{display:flex;flex-wrap:nowrap;gap:3px;flex:1;min-width:0;overflow:hidden}.grid .dsum.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.grid .dsum em{font-style:normal;background:var(--surface2);border-radius:4px;padding:0 4px;line-height:18px;white-space:nowrap}
 .grid .dsum em b{margin:0}.grid .dsum .rt{width:14px;height:14px;font-size:9px;vertical-align:middle}
 .grid .dgo{color:var(--accent);font-weight:600;white-space:nowrap}
 .rpop{min-width:320px}
@@ -1500,6 +1500,9 @@ function renderTop(){
   $('#prevTitle').textContent=`전월(${pm}월) 근무표 불러오기`;
   const pb=$('#btnPrevStored');pb.hidden=!S.months[mkOf(py,pm)];pb.textContent=`저장된 ${pm}월 근무표에서 가져오기`;
 }
+function fitDsum(){ // 세부 설정 요약이 칸을 넘치면 끝을 흐리게 표시(줄은 늘리지 않음)
+  document.querySelectorAll('#gridwrap .dsum').forEach(e=>e.classList.toggle('more',e.scrollWidth>e.clientWidth+1));}
+window.addEventListener('resize',()=>{clearTimeout(fitDsum.t);fitDsum.t=setTimeout(fitDsum,150);});
 function render(){
   const c=cal(),md=M(),v=validate();
   const nIssue=v.issues.length,byK=k=>v.issues.filter(i=>i.k===k).length;
@@ -1537,7 +1540,7 @@ function render(){
     mem.forEach((p,i)=>{
       const r=v.people[p.id],cells=md.cells[p.id],pv=+(md.prev[p.id]||0),d1=md.d1[p.id]!==false,lv=md.leave[p.id];
       h+=`<tr><th class="nm"><span class="no">${i+1}</span><input type="text" class="pname" value="${esc(p.name)}" data-pname="${p.id}" aria-label="근무자 이름"><button type="button" class="danger x" data-pdel="${p.id}" title="${esc(p.name)} 삭제" aria-label="${esc(p.name)} 삭제">×</button></th>`+
-         `<td class="mini dcell"><button type="button" class="detbtn" data-det="${p.id}" aria-label="${esc(p.name)} 세부 설정 열기">${detSummary(md,p)}</button></td>`;
+         `<td class="mini dcell"><button type="button" class="detbtn" data-det="${p.id}" aria-label="${esc(p.name)} 세부 설정 열기" title="${esc(p.name)} 세부 설정: ${esc(detSummary(md,p).replace(/<i class="rt fix"[^>]*>고<\/i>/,'역할 고정').replace(/<\/em><em>/g,' · ').replace(/<span class="dgo">.*$/,'').replace(/<[^>]+>/g,''))}">${detSummary(md,p)}</button></td>`;
       const rr=md.role[p.id];
       cells.forEach((x,d)=>{
         const ro=isWork(x)&&rr[d]?roleById(rr[d].slice(2)):null,man=ro&&rr[d][0]==='m';
@@ -1553,7 +1556,7 @@ function render(){
   });
   h+=`<tr class="addt"><th class="nm"><input type="text" class="tname" placeholder="+ 팀(매장) 추가" data-tadd="1" aria-label="새 팀 이름"></th><td colspan="${c.D+EXTRA+TAIL}"><span class="hint">팀 이름 입력 후 Enter · ${PART_TXT[mode==='day'?'day':'night']} 근무자 2명이 함께 만들어져요</span></td></tr>`;
   h+='</tbody></table>';
-  $('#gridwrap').innerHTML=h;
+  $('#gridwrap').innerHTML=h;fitDsum();
   renderBoard(boards,v,md,c);
   renderSum(md,c);
 }
@@ -1878,7 +1881,7 @@ function detSummary(md,p){
   const no=S.roles.filter(r=>ruleOf(p,r.id)==='no').length;if(no&&!(day&&no===S.roles.length&&!p.roleRule))tags.push('역할✕'+no);
   if(t.A!=null)tags.push('A'+t.A);if(t.C!=null)tags.push('C'+t.C);
   if(t.wd)Object.keys(t.wd).sort().forEach(k=>tags.push(DOW[k]+'≥'+t.wd[k]));
-  return `<span class="dsum">${tags.map(x=>`<em>${x}</em>`).join('')}</span><span class="dgo">설정 ›</span>`;
+  return `<span class="dsum">${tags.map(x=>`<em>${x}</em>`).join('')}</span><span class="dgo">설정 ›</span>`; // 한 줄로만 보이고, 넘치면 끝을 흐리게(fitDsum) + 마우스를 올리면 전체
 }
 function acInputs(md,p,X,t){
   const au=(t.A==null&&t.C==null)?autoShow(md,p):null,f=k=>t[k]!=null?t[k]:(au?au[k]:'');
