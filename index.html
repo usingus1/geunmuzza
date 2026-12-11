@@ -585,6 +585,16 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .cloudlist li.cur{border-color:var(--accent)}
 .cloudnew{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cloudnew input{flex:1 1 180px;min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface2);color:var(--fg);font:inherit}
 .cloudbanner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:rgba(227,196,135,.08);font-size:13.5px}
+.loginpromo{margin:0 0 14px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:rgba(227,196,135,.07)}
+.loginpromo h3{margin:0 0 10px;font-size:15px}
+.loginpromo ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.loginpromo ul{grid-template-columns:1fr}}
+.loginpromo li{padding:9px 11px;border-radius:10px;background:var(--surface);font-size:13px;line-height:1.45}
+.loginpromo li b{display:block;font-size:13.5px;margin-bottom:2px}.loginpromo li span{color:var(--muted)}
+.loginpromo .lpact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.loginpromo .lpact small{color:var(--muted);font-size:12px}
+.loginpromo .lkakao{background:#FEE500;color:#191600;border-color:#FEE500;font-weight:700}
+.loginpromo .lgoogle{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700}
 .cloudbanner span{flex:1 1 240px}.cloudbanner small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .cloudmsg{font-size:13px;color:var(--muted);margin:4px 0}.cloudmsg.bad{color:var(--bad)}
 .acctbtns{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap}
@@ -708,11 +718,12 @@ table.mem input.madd{width:220px}
   <section class="home" id="homeView">
     <h2>어떤 근무표를 짤까요?</h2>
     <div class="cloudbanner" id="cloudBanner" hidden></div>
+    <div class="loginpromo" id="loginPromo" hidden></div>
     <div class="picks">
       <button type="button" class="pick pnight" data-mode="night"><span class="pk"><b class="shN">N</b></span><strong>심야 근무표</strong><span class="pd">N 근무 · 연속 근무 최대 3일 · 역할(색) 배정</span><span class="pc" id="homeNight"></span><em>심야 근무표 작성하기 →</em></button>
       <button type="button" class="pick pday" data-mode="day"><span class="pk"><b class="shA">A</b><b class="shC">C</b></span><strong>주간 근무표</strong><span class="pd">A·C 근무(B 선택) · 이틀 근무 순서와 휴무 위치 · A·C 횟수</span><span class="pc" id="homeDay"></span><em>주간 근무표 작성하기 →</em></button>
     </div>
-    <p class="note">입력한 근무표는 이 브라우저에 저장돼요. 맨 위의 <b>근무짜</b>를 누르면 언제든 이 화면으로 돌아와요.<span id="cloudHomeNote" hidden> 맨 위 <b>👥 팀원정보</b>에서 근무자 이름·입사일·연차·필휴일을 한 번에 넣고, <b>☁ 내 저장함</b>에 저장하면 내 Claude 계정으로 다른 폰·PC에서도 이어서 쓸 수 있어요.</span></p>
+    <p class="note">입력한 근무표는 이 브라우저에 저장돼요. 맨 위의 <b>근무짜</b>를 누르면 언제든 이 화면으로 돌아와요.<span id="cloudHomeNote" hidden> 맨 위 <b>👥 팀원정보</b>에서 근무자 이름·입사일·연차·필휴일을 한 번에 넣고, <b>☁ 내 저장함</b>에 저장하면 내 계정으로 다른 폰·PC에서도 이어서 쓸 수 있어요.</span></p>
   </section>
 
   <div class="modebar work"><button type="button" id="goHome" class="sm2">← 처음 화면</button><h2 id="modeTitle"></h2><div class="seg eq" id="modeSeg" style="--n:2"><button type="button" data-mode="night">심야 근무표</button><button type="button" data-mode="day">주간 근무표</button></div></div>
@@ -3316,10 +3327,26 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
     };
   }
   const provName=u=>((u.app_metadata||{}).provider==='kakao'?'카카오 계정':'Google 계정');
+  const promo=$('#loginPromo');
+  function drawPromo(u){
+    if(!promo)return;promo.hidden=!!u;if(u)return;
+    promo.innerHTML='<h3>🔑 로그인하면 매달 근무표가 더 쉬워져요</h3><ul>'+
+      '<li><b>👥 팀원정보 한 번만 입력</b><span>이름·입사일·근무 형태를 저장하면 로그인할 때마다 자동으로 불러와요</span></li>'+
+      '<li><b>📅 매달 바꿀 것만 입력</b><span>다음 달엔 필휴일·연월차만 고치면 바로 근무표 완성</span></li>'+
+      '<li><b>🧮 잔여 연차 자동 계산</b><span>입사일만 넣으면 보유·사용·잔여 연차를 팀원 전체 한 화면에서</span></li>'+
+      '<li><b>📱 폰·PC 어디서나</b><span>같은 계정으로 로그인하면 어느 기기에서든 같은 정보</span></li></ul>'+
+      '<div class="lpact"><button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button><small>로그인 없이도 근무표 작성은 그대로 돼요 · 무료</small></div>';
+  }
+  async function startLogin(b){
+    b.disabled=true;
+    const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.login,options:{redirectTo:location.origin+location.pathname}});
+    if(error){b.disabled=false;toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요');}
+  }
+  if(promo)promo.addEventListener('click',e=>{const b=e.target.closest('button[data-login]');if(b&&sb)startLogin(b);});
   function draw(u){
-    box.hidden=false;
+    drawPromo(u);box.hidden=false;
     if(!u){box.innerHTML='<button type="button" id="loginOpen" aria-expanded="false">🔑 로그인</button>'+
-      '<div class="loginmenu" id="loginMenu" hidden><p>로그인하면 <b>팀원정보</b>를 내 계정에 저장하고, 다른 폰·PC에서도 자동으로 불러와요. 로그인하지 않아도 근무표는 지금처럼 짤 수 있어요.</p>'+
+      '<div class="loginmenu" id="loginMenu" hidden><p><b>팀원정보</b>를 한 번 저장해 두면 다음 달부터는 필휴·연월차만 고쳐서 바로 짜요. 잔여 연차도 자동 계산돼요.</p>'+
       '<button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button>'+
       '<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>';return;}
     const m=u.user_metadata||{},nm=m.name||m.full_name||m.nickname||m.preferred_username||'';
@@ -3339,15 +3366,13 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
   box.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||!sb)return;
     if(b.id==='loginOpen'){const m=$('#loginMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return;}
-    if(b.dataset.login){b.disabled=true;
-      const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.login,options:{redirectTo:location.origin+location.pathname}});
-      if(error){b.disabled=false;toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요');}return;}
+    if(b.dataset.login){startLogin(b);return;}
     if(b.id==='logoutBtn'){await sb.auth.signOut();toast('로그아웃했어요. 이 브라우저에 있는 근무표는 그대로 남아 있어요');}
   });
   document.addEventListener('pointerdown',e=>{const m=$('#loginMenu');if(m&&!m.hidden&&!box.contains(e.target))m.hidden=true;});
   draw(null);
   const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-  sc.onload=init;sc.onerror=()=>{box.hidden=true;};document.head.appendChild(sc);
+  sc.onload=init;sc.onerror=()=>{box.hidden=true;if(promo)promo.hidden=true;};document.head.appendChild(sc);
 })();
 // 작업 파일 저장·열기는 관리자 모드에서만 보임 (비밀번호 해시는 config.js)
 const AKEY='night-roster-admin';
