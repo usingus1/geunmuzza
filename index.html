@@ -2574,7 +2574,7 @@ async function buildXlsx(){
   const sub=t=>{band(r,1,last,t,{fill:BAND,bold:true,align:'left',indent:1});ws.getRow(r).height=20;r++;};
   const kv=(k,val)=>{ws.mergeCells(r,1,r,3);cell(r,1,k,{fill:SOFT,bold:true,align:'left',indent:1,size:9});ws.mergeCells(r,4,r,last);cell(r,4,val,{align:'left',indent:1,wrap:true,size:9});
     ws.getRow(r).height=Math.max(18,Math.ceil(String(val).length/150)*15);r++;};
-  sub('기본 설정');kv(`${PART_TXT[mode]} 파트 기본값`,defaultsTxt(mode));r++;
+  sub('기본 설정');kv(`${PART_TXT[mode]} 파트 기본값`,defaultsTxt(mode));kv('연차 계산 기준',S.leaveBasis==='fiscal'?'회계연도(1월 1일) 기준':'입사일 기준');r++;
   if(S.roles.length){
     sub('역할');ws.mergeCells(r,1,r,3);cell(r,1,'역할 이름·색',{fill:SOFT,bold:true,align:'left',indent:1,size:9});
     let rc=4;S.roles.forEach(ro=>{if(rc+2>last)return;ws.mergeCells(r,rc,r,rc+2);cell(r,rc,ro.name,{fill:ro.color,color:textOn(ro.color)==='#fff'?'#FFFFFF':'#111111',bold:true,size:9});rc+=3;});
@@ -2620,7 +2620,9 @@ function roleRuleTxt(p){
 function personFields(day,md){
   const tg=p=>md.targets[p.id]||{};
   const f=[['선호 근무형태',p=>prefOf(p)+'일 우선'],['전월 연속',p=>(+(md.prev[p.id]||0))+'일'],['1일 근무',p=>md.d1[p.id]===false?'불가':'가능'],
-    ['연월차',p=>md.leave[p.id]!=null?md.leave[p.id]+'일':'-']];
+    ['입사일',p=>p.hire||'-'],['보유 연차',p=>{const h=leaveHave(p);return h!=null?fmtD(h)+'일'+(p.leaveOwn!=null?'(직접)':''):'-';}],
+    ['사용 연차',p=>fmtD(+(p.leaveUsed||0))+'일'],['잔여 연차',p=>{const h=leaveHave(p);return h!=null?fmtD(h-(+(p.leaveUsed||0)))+'일':'-';}],
+    [`${S.month}월 연월차`,p=>md.leave[p.id]!=null?md.leave[p.id]+'일':'-']];
   if(day)f.push(['A 횟수',p=>tg(p).A!=null?tg(p).A+'일':'자동'],['C 횟수',p=>tg(p).C!=null?tg(p).C+'일':'자동']);
   f.push(['요일별 최소',p=>wdTxt(tg(p).wd)||'-']);
   if(day)f.push(['이틀 순서',p=>dayOrderOf(p)==='AC'?'A→C':'C→A'],['휴무 위치',p=>OFF_TXT[offPrefOf(p)]||'상관없음'],['B 근무',p=>useBOf(p)?(p.bMax!=null?`넣기·최대 ${p.bMax}`:'넣기'):'빼기']);
