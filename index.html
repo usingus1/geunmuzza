@@ -667,6 +667,15 @@ table.mem td.d1c{min-width:110px}
 table.mem tr.maddrow td{background:transparent;text-align:left}
 table.mem input.madd{width:220px}
 .memnote{font-size:12.5px;color:var(--muted);margin:0}
+.memxl .mxhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.memxl .mxhd>div{flex:1 1 300px}.memxl .mxhd small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.55}
+.memxl .mxhd small b{color:#f3a95c;font-weight:600}.memxl .mxhd button{white-space:nowrap}
+.mxres{margin-top:12px;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.mxres p{margin:0;font-size:13px;line-height:1.6}.mxres .ok{color:#7edda8}.mxres .warn{color:#f3a95c}
+.mxlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.mxlist li{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.mxlist small{color:var(--muted)}
+.mxlist span{padding:1px 8px;border-radius:999px;background:var(--surface2,#212125);font-size:12.5px}.mxlist span.old{opacity:.5}
+.mxact{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:640px){.memhd .mnavs{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .promo{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none}
@@ -862,10 +871,11 @@ table.mem input.madd{width:220px}
   <section class="memview" id="memView" aria-labelledby="memTitle">
     <div class="memhd">
       <button type="button" id="btnMemBack">← 돌아가기</button>
-      <div><small>내 Claude 계정에 저장되는 팀원 정보</small><h2 id="memTitle">👥 팀원정보</h2></div>
+      <div><small id="memSub">내 Claude 계정에 저장되는 팀원 정보</small><h2 id="memTitle">👥 팀원정보</h2></div>
       <div class="mnavs"><button type="button" class="mnav" id="memPrev" aria-label="이전 달">◀</button><b id="memMonth"></b><button type="button" class="mnav" id="memNext" aria-label="다음 달">▶</button></div>
     </div>
     <section class="panel memstat" id="memStat"></section>
+    <section class="panel memxl" id="memXl"><div class="mxhd"><div><b>📂 엑셀 근무표에서 팀원 불러오기</b><small>근무짜에서 저장한 엑셀이면 팀·이름과 입사일·연차·세부 설정까지 가져와요. 다른 엑셀 근무표는 팀·이름·근무 파트(심야/주간)만 읽고, <b>근무짜에서 만든 파일이 아니면 양식에 따라 잘못 읽히거나 못 읽을 수 있어요.</b> 불러오기 전에 읽은 목록을 먼저 보여 드려요.</small></div><button type="button" id="memXlBtn">엑셀 파일 고르기</button><input id="memXlsxIn" type="file" accept=".xlsx,.xls,.xlsm" hidden></div><div id="memXlOut"></div></section>
     <div class="memwarn" id="memWarn" hidden></div>
     <div id="memBody"></div>
     <div class="membar" id="memBar"></div>
@@ -2436,14 +2446,14 @@ function parseRoster(g){
     const row=g[r]||[];if(row.some(x=>cellStr(x).startsWith('■ 세부 설정 요약')))break;if(!isNameLike(row[nameCol])||/^범례/.test(cellStr(row[0]))||/^범례/.test(cellStr(row[nameCol])))continue;
     const cells=dayCols.map(c=>code(row[c]));
     if(cells.filter(x=>x).length<3)continue;
-    rows.push({r,name:cellStr(row[nameCol]).replace(/\s+/g,''),cells});
+    rows.push({r,name:cellStr(row[nameCol]).replace(/\s+/g,''),cells,raw:dayCols.map(c=>cellStr(row[c]).toUpperCase())});
   }
   if(!rows.length)return null;
   let teamCol=-1; // 이름 칸 왼쪽에서 글자가 들어 있는 가장 가까운 칸
   for(let c=nameCol-1;c>=0&&teamCol<0;c--){const n=rows.filter(x=>{const s=cellStr((g[x.r]||[])[c]);return s&&!/^\d+$/.test(s);}).length;if(n>=rows.length*0.5)teamCol=c;}
   let month=null,year=null;
   for(let r=0;r<=hr;r++)for(const v of g[r]||[]){const s=cellStr(v);const mm=s.match(/(\d{1,2})\s*월/);if(mm&&month==null)month=+mm[1];const yy=s.match(/(20\d\d)/);if(yy&&year==null)year=+yy[1];}
-  return {D:dayCols.length,month,year,people:rows.map(x=>({name:x.name,team:teamCol<0?'':cellStr((g[x.r]||[])[teamCol]).replace(/\s+/g,' '),cells:x.cells}))};
+  return {D:dayCols.length,month,year,people:rows.map(x=>({name:x.name,team:teamCol<0?'':cellStr((g[x.r]||[])[teamCol]).replace(/\s+/g,' '),cells:x.cells,raw:x.raw}))};
 }
 $('#btnXlsxIn').addEventListener('click',()=>{impAppend=false;$('#xlsxIn').click();});
 $('#btnXlsxAdd').addEventListener('click',()=>{impAppend=true;$('#xlsxIn').click();});
@@ -2977,7 +2987,7 @@ function keepX(root,sel,fn){ // 다시 그려도 옆으로 밀어 둔 표 위치
 }
 function renderMem(){
   const md=M(),c=cal(),[py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)];
-  $('#memMonth').textContent=`${S.year}년 ${S.month}월`;
+  $('#memMonth').textContent=`${S.year}년 ${S.month}월`;$('#memSub').textContent=`내 ${cloudWho}에 저장되는 팀원 정보`;
   const hasPrev=pmd&&S.people.some(p=>prevAutoOf(p)!=null);
   const st=[];
   st.push(hasPrev?`<p class="ok">✓ 전월(${pm}월) 근무표가 저장돼 있어요. 전월 연속 근무일수를 자동으로 넣었어요.</p>`:
@@ -3203,6 +3213,56 @@ document.addEventListener('change',async e=>{
   if(mode!=='home'&&!S.teams.some(tInMode))mode='home';all();if(cloudCol)drawCloud();
   $('#undoMsg').textContent='팀원정보 파일을 가져왔어요. 가져오기 전 상태가 필요하면 되돌리세요.';const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);
   toast('팀원정보를 가져왔어요. ‘새로 저장’을 누르면 내 저장함에도 저장돼요');
+});
+/* 팀원정보: 엑셀 근무표에서 팀·이름(근무짜 파일이면 세부 설정까지) 불러오기 */
+let memXl=null;
+$('#memXlBtn').addEventListener('click',()=>$('#memXlsxIn').click());
+$('#memXlsxIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const out=$('#memXlOut');memXl=null;out.innerHTML='<div class="mxres"><p>엑셀을 읽는 중…</p></div>';
+  const fail=t=>{out.innerHTML=`<div class="mxres"><p class="warn">${t}</p></div>`;};
+  try{if(!window.XLSX)await loadScript(XLSX_URL);}catch(err){fail('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return;}
+  let set=null;const found=[];
+  try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});set=readSettings(wb);
+    for(const sn of wb.SheetNames){if(sn==='근무짜설정')continue;const p=parseRoster(sheetGrid(wb.Sheets[sn]));if(p)found.push(p);}}
+  catch(err){fail('이 파일을 열 수 없어요. 엑셀(.xlsx, .xls) 파일인지 확인해 주세요.');return;}
+  let teams=[];
+  if(set)teams=set.teams.map(t=>({name:t.name,part:(t.part||set.mode)==='day'?'day':'night',people:set.people.filter(p=>p.team===t.id).map(p=>p.name)})).filter(t=>t.people.length);
+  else{const tm=new Map(),seen=new Set();
+    found.forEach(P=>P.people.forEach(x=>{const k=normName(x.name);if(seen.has(k))return;seen.add(k);
+      const tn=(x.team||'엑셀에서 읽은 팀').slice(0,20),raw=x.raw||[];
+      if(!tm.has(tn))tm.set(tn,{name:tn,d:0,n:0,people:[]});const t=tm.get(tn);t.people.push(x.name.slice(0,20));
+      if(raw.filter(v=>/^[ABC]/.test(v)).length>raw.filter(v=>/^N/.test(v)).length)t.d++;else t.n++;}));
+    teams=[...tm.values()].map(t=>({name:t.name,part:t.d>t.n?'day':'night',people:t.people}));}
+  if(!teams.length){fail('이 파일에서 팀원을 찾지 못했어요. 날짜 머리글(1, 2, 3 … 말일)과 이름 칸이 있는 근무표인지 확인해 주세요. 근무짜에서 만든 파일이 아니면 양식에 따라 읽지 못할 수 있어요.');return;}
+  memXl={set,teams};
+  const ex=new Set(S.sample?[]:S.people.map(p=>normName(p.name)));
+  const nAll=teams.reduce((a,t)=>a+t.people.length,0),nNew=teams.reduce((a,t)=>a+t.people.filter(n=>!ex.has(normName(n))).length,0);
+  const got=set?['팀·이름','근무 파트','입사일·보유/사용 연차','선호 근무형태 등 세부 설정','근무 횟수 목표','역할']:['팀·이름','근무 파트(근무 기호로 추정)'];
+  out.innerHTML='<div class="mxres">'+
+    (set?`<p class="ok">✓ 근무짜에서 저장한 엑셀이에요 (${set.year}년 ${set.month}월 ${PART_TXT[set.mode]})</p>`:
+      '<p class="warn">⚠ 근무짜에서 만든 엑셀이 아니에요. 양식에 따라 이름·팀·파트를 잘못 읽었을 수 있으니 아래 목록을 꼭 확인해 주세요.</p>')+
+    `<p><b>불러올 정보</b> ${got.join(' · ')}${set?'':'<br><b>엑셀에 없어 못 불러오는 정보</b> 입사일·연차·세부 설정 → 불러온 뒤 아래 표에서 넣어 주세요'}</p>`+
+    `<ul class="mxlist">${teams.map(t=>`<li><b>${esc(t.name)}</b><small>${PART_TXT[t.part]}</small>${t.people.map(n=>`<span${ex.has(normName(n))?' class="old" title="이미 있는 이름"':''}>${esc(n)}</span>`).join('')}</li>`).join('')}</ul>`+
+    `<p class="note">팀 ${teams.length}개 · ${nAll}명 · 새로 추가 ${nNew}명${nAll-nNew?` · 이미 있는 ${nAll-nNew}명(흐린 이름)은 ${set?'세부 설정을 엑셀 값으로 바꿔요':'그대로 둬요'}`:''}${S.sample?' · 지금 있는 예시 팀은 지워져요':''}</p>`+
+    '<div class="mxact"><button type="button" class="primary" id="memXlGo">이대로 불러오기</button><button type="button" id="memXlNo">취소</button></div></div>';
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='memXlNo'){memXl=null;$('#memXlOut').innerHTML='';return;}
+  if(e.target.id!=='memXlGo'||!memXl)return;
+  const {set,teams}=memXl;undoState=JSON.stringify(S);
+  if(S.sample)S={v:1,year:S.year,month:S.month,defaultPref:S.defaultPref,teams:[],people:[],months:{},sample:false,roles:S.roles,defaults:S.defaults||defaultDefaults(),leaveBasis:S.leaveBasis};
+  let done;
+  if(set){impTeamMap=new Map();done=applySettings(set,{add:true,people:true,targets:true,roles:true,teams:true});}
+  else{const have=new Set(S.people.map(p=>normName(p.name)));let nt=0,np=0;
+    teams.forEach(x=>{const add=x.people.filter(n=>!have.has(normName(n)));if(!add.length)return;
+      let t=S.teams.find(t=>teamPart(t)===x.part&&normName(t.name)===normName(x.name));
+      if(!t){t={id:uid(),name:x.name,part:x.part,min:x.part==='day'?0:1,dayMin:{A:0,B:0,C:0},roleNeed:{}};S.teams.push(t);nt++;}
+      add.forEach(n=>{S.people.push({id:uid(),name:n,team:t.id,part:x.part});have.add(normName(n));np++;});});
+    done=[nt&&`팀 ${nt}개 추가`,np&&`근무자 ${np}명 추가`].filter(Boolean);}
+  S.sample=false;memXl=null;$('#memXlOut').innerHTML='';viewTeam='all';clearRead();M();all();
+  $('#undoMsg').textContent='엑셀에서 팀원을 불러왔어요. 불러오기 전 상태가 필요하면 되돌리세요.';const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);
+  toast(done.length?`엑셀에서 불러왔어요: ${done.join(', ')}`:'새로 추가할 팀원이 없었어요');
 });
 function openCloud(){if(!cloudCol)return;closeDet();cloudArm=null;$('#cloudPanel').hidden=false;$('#cloudShade').hidden=false;drawCloud();cloudRefresh();}
 function closeCloud(){$('#cloudPanel').hidden=true;$('#cloudShade').hidden=true;cloudArm=null;}
