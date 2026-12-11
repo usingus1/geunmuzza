@@ -614,6 +614,12 @@ body[data-view="members"] .work,body[data-view="members"] #homeView,body[data-vi
 .memhd h2{margin:0;font-size:22px}.memhd small{color:var(--muted)}
 .memhd .mnavs{display:flex;align-items:center;gap:6px;margin-left:auto}
 .memhd .mmonth{margin-left:auto;display:flex;flex-direction:column;gap:4px;padding:8px 12px;border:1px solid var(--accent,#d9be85);border-radius:12px;background:rgba(217,190,133,.07)}
+.memhd .mmonth.pulse{animation:mmpulse 1.6s ease-in-out infinite}
+@keyframes mmpulse{50%{box-shadow:0 0 0 5px rgba(217,190,133,.45)}}
+.mmguide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-radius:12px;border:2px solid var(--accent,#d9be85);background:rgba(217,190,133,.12)}
+.mmguide>div{flex:1 1 260px;font-size:14px;line-height:1.55}.mmguide>div b{color:var(--accent,#d9be85)}.mmguide>div small{display:block;color:var(--muted);font-size:12.5px}
+.mmguide .mga{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.mmguide .mga button{white-space:nowrap}
+.mmguide .mgx{background:none;border:0;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer}
 .memhd .mmonth>b{font-size:13px;color:var(--accent,#d9be85)}.memhd .mmonth small{font-size:11.5px}
 .memhd .mmonth .mnavs{margin-left:0}.memhd .mmonth select{font:inherit;font-size:14px;font-weight:600;padding:4px 6px;border-radius:8px;background:var(--surface2,#212125);color:inherit;border:1px solid var(--line,#333)}
 .memstat{display:flex;flex-direction:column;gap:6px}
@@ -876,6 +882,7 @@ table.mem input.madd{width:220px}
       <div><small id="memSub">내 Claude 계정에 저장되는 팀원 정보</small><h2 id="memTitle">👥 팀원정보</h2></div>
       <div class="mmonth"><b>📅 적용할 근무표</b><div class="mnavs"><button type="button" class="mnav" id="memPrev" aria-label="이전 달">◀</button><select id="memYear" aria-label="근무표 연도"></select><select id="memMon" aria-label="근무표 월"></select><button type="button" class="mnav" id="memNext" aria-label="다음 달">▶</button></div><small>보유·잔여 연차는 이 달 1일 기준으로 계산돼요</small></div>
     </div>
+    <div class="mmguide" id="memGuide" hidden></div>
     <section class="panel memstat" id="memStat"></section>
     <section class="panel memxl" id="memXl"><div class="mxhd"><div><b>📂 엑셀 근무표에서 팀원 불러오기</b><small>근무짜에서 저장한 엑셀이면 팀·이름과 입사일·연차·세부 설정까지 가져와요. 다른 엑셀 근무표는 팀·이름·근무 파트(심야/주간)만 읽고, <b>근무짜에서 만든 파일이 아니면 양식에 따라 잘못 읽히거나 못 읽을 수 있어요.</b> 불러오기 전에 읽은 목록을 먼저 보여 드려요.</small></div><button type="button" id="memXlBtn">엑셀 파일 고르기</button><input id="memXlsxIn" type="file" accept=".xlsx,.xls,.xlsm" hidden></div><div id="memXlOut"></div></section>
     <div class="memwarn" id="memWarn" hidden></div>
@@ -2982,7 +2989,23 @@ function drawMemWarn(){
   box.hidden=false;
 }
 const pilDays=(md,p)=>md.cells[p.id].map((x,i)=>x==='P'?i+1:0).filter(Boolean);
-function openMem(){if(!cloudCol)return;closeDet();closeCloud();closeRulePop();clearRead();if(!memOn)memPrevMode=mode;mode='home';memOn=true;all();window.scrollTo(0,0);}
+let memAutoDone=false,memGuideOn=false;
+const MGUIDE_OFF='geunmuzza-memguide-off';
+function nextYM(){const n=new Date();let y=n.getFullYear(),m=n.getMonth()+2;if(m>12){m=1;y++;}return [y,m];}
+function openMem(){if(!cloudCol)return;closeDet();closeCloud();closeRulePop();clearRead();if(!memOn)memPrevMode=mode;mode='home';
+  if(!memAutoDone){memAutoDone=true;const [y,m]=nextYM();if(S.year*12+S.month<y*12+m){S.year=y;S.month=m;refreshPrevIfEmpty();} // 보통 전월에 익월 근무표를 짜므로 다음 달을 기본으로
+    let off=false;try{off=localStorage.getItem(MGUIDE_OFF)==='1';}catch(e){}memGuideOn=!off;}
+  memOn=true;all();window.scrollTo(0,0);}
+function drawMemGuide(){
+  const g=$('#memGuide'),mm=document.querySelector('.memhd .mmonth');if(mm)mm.classList.toggle('pulse',memGuideOn);if(!g)return;
+  g.hidden=!memGuideOn;if(!memGuideOn){g.innerHTML='';return;}
+  const [ny,nm]=nextYM(),isNext=S.year===ny&&S.month===nm;
+  g.innerHTML=`<div>📅 <b>먼저 몇 월 근무표에 쓸지 골라 주세요.</b> 지금은 <b>${S.year}년 ${S.month}월</b> 근무표 기준이에요${isNext?' (작성하는 달의 다음 달)':''}.<small>보유·잔여 연차와 필휴일·연월차가 이 달 기준으로 들어가요. 다른 달이면 ‘📅 적용할 근무표’에서 바꿔 주세요.</small></div>`+
+    `<div class="mga"><button type="button" class="primary sm2" id="memGuideOk">${S.year}년 ${S.month}월로 할게요</button><button type="button" class="sm2" id="memGuideNever">다시 보지 않기</button><button type="button" class="mgx" id="memGuideX" aria-label="안내 닫기">×</button></div>`;
+}
+document.addEventListener('click',e=>{const id=e.target&&e.target.id;
+  if(id==='memGuideOk'||id==='memGuideX'){memGuideOn=false;drawMemGuide();}
+  else if(id==='memGuideNever'){memGuideOn=false;try{localStorage.setItem(MGUIDE_OFF,'1');}catch(err){}drawMemGuide();toast('이 안내를 다시 띄우지 않을게요');}});
 function closeMem(){memOn=false;mode=memPrevMode||'home';all();window.scrollTo(0,0);}
 const setRanP=p=>{const md=M();if(!md.ran)md.ran={};md.ran[partOf(p)]=false;};
 function keepX(root,sel,fn){ // 다시 그려도 옆으로 밀어 둔 표 위치(가로 스크롤)를 그대로 둠
@@ -2992,7 +3015,8 @@ function keepX(root,sel,fn){ // 다시 그려도 옆으로 밀어 둔 표 위치
 function renderMem(){
   const md=M(),c=cal(),[py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)];
   {const ys=[];for(let y=S.year-2;y<=S.year+2;y++)ys.push(y);$('#memYear').innerHTML=ys.map(y=>`<option value="${y}"${y===S.year?' selected':''}>${y}년</option>`).join('');
-   $('#memMon').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===S.month?' selected':''}>${i+1}월</option>`).join('');}$('#memSub').textContent=`내 ${cloudWho}에 저장되는 팀원 정보`;
+   $('#memMon').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===S.month?' selected':''}>${i+1}월</option>`).join('');}
+  drawMemGuide();$('#memSub').textContent=`내 ${cloudWho}에 저장되는 팀원 정보`;
   const hasPrev=pmd&&S.people.some(p=>prevAutoOf(p)!=null);
   const st=[];
   st.push(hasPrev?`<p class="ok">✓ 전월(${pm}월) 근무표가 저장돼 있어요. 전월 연속 근무일수를 자동으로 넣었어요.</p>`:
