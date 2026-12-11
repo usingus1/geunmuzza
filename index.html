@@ -1911,7 +1911,7 @@ function drawDet(){
       `<p class="note">고정: 근무하는 날마다 이 역할(한 가지만) · 제외: 자동 배정에서 빼기</p></section>`+
     `<section><h4>근무 횟수 · ${S.month}월</h4>${cntBodyHTML(p,md,c)}</section>`+
     `<footer class="dft"><span class="dst ${detDirty?'dirty':'ok'}">${detDirty?'● 바뀐 내용이 있어요. ‘확인’을 눌러야 근무표에 적용돼요':'✓ 지금 보이는 설정이 근무표에 적용된 상태예요'}</span>`+
-    `<div class="dbtns"><button type="button" data-dcancel>취소</button><button type="button" class="primary" data-dok>확인</button></div></footer>`;
+    `<div class="dbtns"><button type="button" data-dcancel>${detDirty?'취소':'닫기'}</button><button type="button" class="primary" data-dok>확인</button></div></footer>`;
   pan.scrollTop=keep;
 }
 let detSnap=null,detDirty=false,detBulk=null;
@@ -1920,7 +1920,9 @@ function closeDet(){ // 확인하지 않은 변경은 되돌림
   if(detPid&&detDirty&&detSnap){S=normalize(JSON.parse(detSnap));render();toast('확인하지 않아서 바꾼 내용을 적용하지 않았어요');}
   detPid=null;detBulk=null;detSnap=null;detDirty=false;$('#detPanel').hidden=true;$('#detShade').hidden=true;
 }
-function detConfirm(){const ch=detDirty,nb=detBulk?detTargets().length:0;detDirty=false;detSnap=null;render();if(memOn)renderMem();persist();detPid=null;detBulk=null;$('#detPanel').hidden=true;$('#detShade').hidden=true;toast(ch?(nb?`${nb}명의 `:'')+'세부 설정을 적용했어요. ‘근무표 만들기 실행’을 누르면 근무에 반영돼요':'바뀐 내용이 없어요');}
+function detConfirm(){ // 적용만 하고 창은 열어 둠(◀ ▶로 다음 사람을 이어서 고치거나 ×·닫기로 닫음)
+  const ch=detDirty,nb=detBulk?detTargets().length:0;detDirty=false;render();if(memOn)renderMem();persist();detSnap=JSON.stringify(S);drawDet();
+  toast(ch?(nb?`${nb}명의 `:'')+'세부 설정을 적용했어요. ‘근무표 만들기 실행’을 누르면 근무에 반영돼요':'바뀐 내용이 없어요');}
 function detApply(msg){detDirty=true;drawDet();if(msg)toast(msg);}
 $('#detShade').addEventListener('click',closeDet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detPid)closeDet();});
@@ -2052,7 +2054,7 @@ function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그
       `</div></div>`+
       `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 최소 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div></section>`+
     `<footer class="dft"><span class="dst ${detDirty?'dirty':'ok'}">${detDirty?`● 바뀐 내용이 있어요. ‘확인’을 눌러야 ${sel.length}명에게 적용돼요`:'✓ 아직 바꾼 내용이 없어요'}</span>`+
-    `<div class="dbtns"><button type="button" data-dcancel>취소</button><button type="button" class="primary" data-dok>확인</button></div></footer>`;
+    `<div class="dbtns"><button type="button" data-dcancel>${detDirty?'취소':'닫기'}</button><button type="button" class="primary" data-dok>확인</button></div></footer>`;
   pan.scrollTop=keep;
 }
 
