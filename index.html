@@ -246,6 +246,7 @@ table.sb{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .sb tbody th.kind.mn{color:var(--accent)}
 .sb tbody th.kind.mxk{color:var(--muted)}
 .sb tbody tr.mxrow th.kind,.sb tbody tr.mxrow td{border-bottom:2px solid var(--line2)}
+.sb tbody tr.totrow th,.sb tbody tr.totrow td{border-bottom:2px solid var(--line2)}.sb tbody tr.totrow th.lab{font-weight:700}.sb .totnote{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
 .sb thead th.kindh{position:sticky;left:128px;z-index:2}
 .sb thead th.labh{position:sticky;left:0;z-index:2;width:128px;min-width:128px}
 .sb tbody th.lab .rst{white-space:nowrap;font-size:10px}
@@ -976,7 +977,7 @@ function M(){
     const [py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)];
     if(pmd)for(const p of S.people){const pc=pmd.cells[p.id];if(pc){const n=trailingN(pc);md.prev[p.id]=n;if(n>=3)md.d1[p.id]=false;}}
   }
-  md.d1=md.d1||{};md.leave=md.leave||{};md.prev=md.prev||{};md.mins=md.mins||{};md.role=md.role||{};md.dmins=md.dmins||{};md.targets=md.targets||{};md.rneed=md.rneed||{};md.dmax=md.dmax||{};md.rmax=md.rmax||{};
+  md.d1=md.d1||{};md.leave=md.leave||{};md.prev=md.prev||{};md.mins=md.mins||{};md.role=md.role||{};md.dmins=md.dmins||{};md.targets=md.targets||{};md.rneed=md.rneed||{};md.dmax=md.dmax||{};md.rmax=md.rmax||{};md.tmins=md.tmins||{};
   if(!Array.isArray(S.roles))S.roles=defaultRoles();
   for(const p of S.people){
     if(!md.cells[p.id]||md.cells[p.id].length!==D) md.cells[p.id]=Array(D).fill('');
@@ -1024,6 +1025,8 @@ function roleMaxOf(t,rid,d){ // 역할별 하루 최대 인원(없으면 null)
   const md=S.months[mk()];if(d!=null&&md&&md.rmax){const o=(md.rmax[t.id]||{})[rid];if(o&&o[d]!=null)return o[d]<0?null:o[d];}
   const b=(t.roleMax||{})[rid];return b!=null?b:null;
 }
+function totMin(md,t,d){ // 그날 팀 전체(모든 근무형태 합) 최소 근무 인원. 0이면 제한 없음
+  const o=(md.tmins||{})[t.id];return o&&o[d]!=null?o[d]:(t.totMin||0);}
 function teamUses(md,t,s,D){for(let d=0;d<D;d++)if(shiftMin(md,t,s,d)>0)return true;return false;}
 function allowedShifts(p,t,md,D){
   // 심야: N만 / 주간: A·C, B는 'B 근무 넣기'를 고른 사람만
@@ -1147,6 +1150,7 @@ function validate(full){
   }
   for(const t of S.teams.filter(tInMode)){for(const s of SH)res.tc[t.id][s].forEach((n,d)=>{const mx=shiftMax(md,t,s,d);if(mx!=null&&n>mx)res.issues.push({k:'max',tid:t.id,d,s,t:`${t.name} ${lbl(d)} ${s}: ${n}명 / 최대 ${mx}명`});});for(const ro of S.roles)res.roleCnt[t.id][ro.id].forEach((n,d)=>{const mx=roleMaxOf(t,ro.id,d);if(mx!=null&&n>mx)res.issues.push({k:'max',tid:t.id,d,rid:ro.id,t:`${t.name} ${lbl(d)} ${ro.name}: ${n}명 / 최대 ${mx}명`});});}
   for(const t of S.teams.filter(tInMode))for(const s of SH){res.tc[t.id][s].forEach((n,d)=>{const mn=shiftMin(md,t,s,d);if(n<mn)res.issues.push({k:'min',tid:t.id,d,s,t:`${t.name} ${lbl(d)}(${DOW[c.days[d].w]}) ${s}: ${n}명 / 최소 ${mn}명`});});}
+  for(const t of S.teams.filter(tInMode))res.team[t.id].forEach((n,d)=>{const mn=totMin(md,t,d);if(mn&&n<mn)res.issues.push({k:'min',tid:t.id,d,s:'T',t:`${t.name} ${lbl(d)}(${DOW[c.days[d].w]}) 총 근무 인원: ${n}명 / 최소 ${mn}명`});});
   // 역할 부족: 그날 역할을 더 맡을 수 있는 근무자가 남아 있는데 못 채운 경우만 문제로 표시
   res.roleShort={};
   for(const t of S.teams.filter(tInMode)){
@@ -1337,7 +1341,8 @@ function solve(){
     let sum=0;for(let s=0;s<4;s++)for(let d=0;d<D;d++)sum+=mins[i][s][d];
     return SH.map((_,s)=>Array.from({length:D},(_,d)=>sum?mins[i][s][d]*work/sum:(s===0?work/D:0)));
   });
-  const dayCost=(i,d,cnt)=>{let v=0;for(let s=0;s<4;s++){const n=cnt[i][s][d];v+=400*Math.max(0,mins[i][s][d]-n)+400*Math.max(0,n-maxs[i][s][d])+3*(n-target[i][s][d])*(n-target[i][s][d]);}return v;};
+  const tmins=S.teams.map(t=>Array.from({length:D},(_,d)=>totMin(md,t,d)));
+  const dayCost=(i,d,cnt)=>{let v=0,all=0;for(let s=0;s<4;s++){const n=cnt[i][s][d];all+=n;v+=400*Math.max(0,mins[i][s][d]-n)+400*Math.max(0,n-maxs[i][s][d])+3*(n-target[i][s][d])*(n-target[i][s][d]);}return v+400*Math.max(0,tmins[i][d]-all);};
   function pcost(o){
     const w=o.w,L=o.pref,dayPart=o.allowed.some(s=>s>0);let cst=0,run=o.prev,inM=0,off=0,first=-1,last=-1;
     const closeRun=end=>{
@@ -1579,6 +1584,13 @@ function renderBoard(boards,v,md,c){ // 날짜별 인원 설정: 전체 적용 +
       }
       return r+'</tr>'+x+'</tr>';
     };
+    if(shifts.length){ // 총 근무 인원(모든 근무형태 합) 최소
+      const tm=(md.tmins||{})[t.id]||{},lab='총 근무 인원';
+      rows+=`<tr class="totrow"><th class="lab">${lab}<small class="totnote">${shifts.join('·')} 합계</small><button type="button" class="rst" data-rst="tot" data-team="${t.id}" data-key="T" title="날짜별로 따로 정한 값을 지우고 전체 적용 값으로">↺ 날짜별 값 지우기</button></th><th class="kind mn">최소</th>`+
+        `<td class="base">${inp(`${t.id}-T-bn`,t.totMin||'',`data-ttot="${t.id}"`,false,lab+' 전체 최소')}</td>`;
+      for(let d=0;d<c.D;d++){const val=totMin(md,t,d);rows+=`<td>${inp(`${t.id}-T-n${d}`,val||'',`data-dtot="${t.id}" data-d="${d}"`,tm[d]!=null,`${lab} ${d+1}일 최소`)}</td>`;}
+      rows+='</tr>';
+    }
     shifts.forEach(s=>{
       const isN=s==='N',dm=(md.dmins[t.id]||{})[s]||{},dx=(md.dmax[t.id]||{})[s]||{};
       rows+=row(`<b class="sh${s}">${s}</b> 근무 인원`,`${t.id}-${s}`,
@@ -1756,6 +1768,13 @@ function numChange(e){
   const t=e.target,md=M();
   if(t.dataset.paddIn||t.dataset.tadd)return;
   if(teamEdit(t)){render();persist();return;}
+  if(t.dataset.ttot){const tm=S.teams.find(x=>x.id===t.dataset.ttot),n=parseInt(t.value,10);if(tm){if(isNaN(n)||n<=0)delete tm.totMin;else tm.totMin=Math.min(99,n);}render();persist();return;}
+  if(t.dataset.dtot){
+    const tm=S.teams.find(x=>x.id===t.dataset.dtot),d=+t.dataset.d,n=parseInt(t.value,10),base=tm.totMin||0;
+    md.tmins[tm.id]=md.tmins[tm.id]||{};const v=isNaN(n)?0:Math.max(0,Math.min(99,n));
+    if(v===base)delete md.tmins[tm.id][d];else md.tmins[tm.id][d]=v;
+    render();persist();return;
+  }
   if(t.dataset.tdmin){
     const tm=S.teams.find(x=>x.id===t.dataset.tdmin),n=parseInt(t.value,10);
     if(tm){tm.dayMin=tm.dayMin||{};tm.dayMin[t.dataset.shift]=isNaN(n)?0:Math.max(0,Math.min(99,n));}
@@ -1822,7 +1841,8 @@ $('#staffBoard').addEventListener('change',e=>{ // 큰 표: 다시 그린 뒤에
 });
 $('#staffBoard').addEventListener('click',e=>{
   const b=e.target.closest('button[data-rst]');if(!b)return;const md=M(),tid=b.dataset.team,k=b.dataset.key;
-  if(b.dataset.rst==='shift'){if(k==='N'){if(md.mins[tid])md.mins[tid]={};}else if(md.dmins[tid])delete md.dmins[tid][k];if(md.dmax[tid])delete md.dmax[tid][k];}
+  if(b.dataset.rst==='tot'){if(md.tmins[tid])md.tmins[tid]={};}
+  else if(b.dataset.rst==='shift'){if(k==='N'){if(md.mins[tid])md.mins[tid]={};}else if(md.dmins[tid])delete md.dmins[tid][k];if(md.dmax[tid])delete md.dmax[tid][k];}
   else{if(md.rneed[tid])delete md.rneed[tid][k];if(md.rmax[tid])delete md.rmax[tid][k];assignRoles(true);}
   render();persist();toast('날짜별로 따로 정한 값을 지우고 전체 적용 값으로 맞췄어요');
 });
@@ -2560,7 +2580,7 @@ async function buildXlsx(){
       ws.getRow(r).height=18;r++;
     });
     cell(r,2,'',{fill:BAND});cell(r,3,'근무 인원',{fill:BAND,bold:true,size:9});
-    const shortDay=d=>SH.some(s=>v.tc[t.id][s][d]<shiftMin(md,t,s,d));
+    const shortDay=d=>SH.some(s=>v.tc[t.id][s][d]<shiftMin(md,t,s,d))||v.team[t.id][d]<totMin(md,t,d);
     v.team[t.id].forEach((n,d)=>{tot[d]+=n;const sd=shortDay(d);cell(r,C0+d,n,{fill:sd?BADC:BAND,bold:true,color:sd?'#FFFFFF':'#1C1C1E'});});
     for(let k=0;k<TAILN;k++)cell(r,C0+D+k,'',{fill:BAND});
     if(r>r0)ws.mergeCells(r0,1,r,1);
@@ -2643,9 +2663,11 @@ function personFields(day,md){
 function teamSummary(t,md,D){
   const sh=teamPart(t)==='day'?['A','B','C']:['N'],out=[];
   sh.forEach(s=>{const mn=s==='N'?t.min:((t.dayMin||{})[s]||0),mx=(t.dayMax||{})[s];out.push(`${s} 최소 ${mn}명${mx!=null?` · 최대 ${mx}명`:''}`);});
+  if(t.totMin)out.unshift(`총 근무 인원 최소 ${t.totMin}명`);
   activeRoles([t]).forEach(ro=>{const mx=(t.roleMax||{})[ro.id];out.push(`${ro.name} ${roleNeedOf(t,ro.id)}명${mx!=null?`(최대 ${mx})`:''}`);});
   const ex=[];
   for(let d=0;d<D;d++){
+    {const o=(md.tmins||{})[t.id];if(o&&o[d]!=null)ex.push(`${d+1}일 총 최소 ${o[d]}`);}
     sh.forEach(s=>{
       if(s==='N'){const o=md.mins[t.id];if(o&&o[d]!=null)ex.push(`${d+1}일 N 최소 ${o[d]}`);}
       else{const o=((md.dmins||{})[t.id]||{})[s];if(o&&o[d]!=null)ex.push(`${d+1}일 ${s} 최소 ${o[d]}`);}
@@ -2665,7 +2687,7 @@ function settingsSnap(){
   const md=M(),teams=S.teams.filter(tInMode),ids=new Set(teams.map(t=>t.id));
   const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o[k]!=null)r[k]=clone(o[k]);});return r;};
   return {app:'geunmuzza',v:1,year:S.year,month:S.month,mode,roles:clone(S.roles),defaults:clone(S.defaults),
-    teams:teams.map(t=>pick(t,['id','name','part','min','dayMin','dayMax','roleNeed','roleMax'])),
+    teams:teams.map(t=>pick(t,['id','name','part','min','totMin','dayMin','dayMax','roleNeed','roleMax'])),
     leaveBasis:S.leaveBasis||'hire',people:S.people.filter(p=>ids.has(p.team)).map(p=>({...pick(p,['id','name','team','pref','dayOrder','offPref','useB','bMax','roleRule','hire','leaveOwn','leaveUsed']),
       leave:md.leave[p.id],targets:clone(md.targets[p.id]),d1:md.d1[p.id],prev:md.prev[p.id]}))};
 }
@@ -2698,7 +2720,7 @@ function applySettings(o,sel){ // 고른 세부사항을 이름이 같은 팀·�
   if(sel.add){let nt=0;o.teams.forEach(st=>{if(tMap[st.id]||!o.people.some(sp=>sp.team===st.id&&!byName.has(normName(sp.name))))return;const day=(st.part||o.mode)==='day';const t={id:uid(),name:st.name,part:day?'day':'night',min:day?0:3,dayMin:{A:0,B:0,C:0},roleNeed:{}};S.teams.push(t);tMap[st.id]=t;nt++;});if(nt)done.push(`팀 ${nt}개 추가`);}
   if(sel.roles&&o.roles){o.roles.forEach(r=>{const cur=S.roles.find(x=>x.id===r.id);if(cur){cur.name=r.name;cur.color=r.color;}else S.roles.push(clone(r));});done.push('역할');}
   if(sel.defaults&&o.defaults&&o.defaults[o.mode]){S.defaults[o.mode]=clone(o.defaults[o.mode]);if(o.leaveBasis)S.leaveBasis=o.leaveBasis;done.push('기본 설정');}
-  if(sel.teams){let n=0;o.teams.forEach(st=>{const t=tMap[st.id];if(!t)return;n++;if(st.min!=null)t.min=st.min;['dayMin','dayMax','roleNeed','roleMax'].forEach(k=>{if(st[k]!=null)t[k]=clone(st[k]);else delete t[k];});});if(n)done.push(`팀 ${n}개 인원 설정`);}
+  if(sel.teams){let n=0;o.teams.forEach(st=>{const t=tMap[st.id];if(!t)return;n++;if(st.min!=null)t.min=st.min;if(st.totMin!=null)t.totMin=st.totMin;else delete t.totMin;['dayMin','dayMax','roleNeed','roleMax'].forEach(k=>{if(st[k]!=null)t[k]=clone(st[k]);else delete t[k];});});if(n)done.push(`팀 ${n}개 인원 설정`);}
   let added=0;
   if(sel.add)o.people.forEach(sp=>{if(byName.has(normName(sp.name)))return;const t=tMap[sp.team]||S.teams.find(x=>teamPart(x)===o.mode);if(!t)return;const p={id:uid(),name:sp.name,team:t.id,part:teamPart(t)};S.people.push(p);byName.set(normName(sp.name),p);added++;});
   if(added)done.push(`근무자 ${added}명 추가`);
@@ -2767,7 +2789,7 @@ function buildPng(){
       y+=RH;
     });
     cellB(colX[1][0],y,colX[1][1]+colX[2][1],RH,SURF2,'근무 인원',{w:600,size:11.5,color:MUT});
-    v.team[t.id].forEach((n,d)=>{tot[d]+=n;const sd=SH.some(s=>v.tc[t.id][s][d]<shiftMin(md,t,s,d));cellB(dayX+d*DW,y,DW,RH,sd?BAD:SURF2,n,{w:700,mono:true,color:sd?'#1a0503':FG});});
+    v.team[t.id].forEach((n,d)=>{tot[d]+=n;const sd=SH.some(s=>v.tc[t.id][s][d]<shiftMin(md,t,s,d))||n<totMin(md,t,d);cellB(dayX+d*DW,y,DW,RH,sd?BAD:SURF2,n,{w:700,mono:true,color:sd?'#1a0503':FG});});
     tailX.forEach(([tx,tw])=>cellB(tx,y,tw,RH,SURF2,''));
     y+=RH;
     cellB(colX[0][0],y0,colX[0][1],y-y0,'#2b261b','');
@@ -2847,6 +2869,7 @@ function goIssue(i){
   if(i.k==='min'||i.k==='max'||i.k==='role'){
     const sb=$('#staffBoard'),isMax=i.k==='max';let sel;
     if(i.rid)sel=isMax?`[data-drmax="${i.tid}"][data-rid="${i.rid}"][data-d="${i.d}"]`:`[data-drneed="${i.tid}"][data-rid="${i.rid}"][data-d="${i.d}"]`;
+    else if(i.s==='T')sel=`[data-dtot="${i.tid}"][data-d="${i.d}"]`;
     else if(i.s==='N')sel=isMax?`[data-dmax="${i.tid}"][data-shift="N"][data-d="${i.d}"]`:`[data-min="${i.tid}"][data-d="${i.d}"]`;
     else sel=isMax?`[data-dmax="${i.tid}"][data-shift="${i.s}"][data-d="${i.d}"]`:`[data-dmin="${i.tid}"][data-shift="${i.s}"][data-d="${i.d}"]`;
     const inp=sb.querySelector(sel);if(inp){reveal([inp.closest('td')]);flash(inp.closest('td'));}
