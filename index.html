@@ -208,7 +208,11 @@ b.shC{background:var(--shC);color:var(--shC-fg)}
 .detpanel .dst.ok{background:var(--okbg);color:var(--ok)}
 .detpanel .dst.dirty{background:var(--badbg);color:var(--bad)}
 .detpanel .dbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px}.detpanel .dbtns button{padding:10px;font-size:15px}
-.detpanel .cntmsg.bad{color:var(--bad);font-weight:600}.detpanel #cntClear{align-self:flex-start}
+.detpanel .cntmsg.bad{color:var(--bad);font-weight:600}
+input.autov{color:var(--muted);font-style:italic}
+.autolist b{color:var(--fg)}
+.acrow .autotag{font-style:normal;font-size:12px;color:var(--muted);align-self:center}.acrow .autotag.own{color:var(--accent)}
+.cntauto{display:flex;flex-wrap:wrap;gap:6px}.detpanel #cntClear{align-self:flex-start}
 .grid td.dcell{min-width:200px;max-width:260px;padding:2px 4px}
 .grid button.detbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 6px;border-radius:6px;font-size:11px;text-align:left}
 .grid .dsum{display:flex;flex-wrap:wrap;gap:3px}.grid .dsum em{font-style:normal;background:var(--surface2);border-radius:4px;padding:0 4px;line-height:18px;white-space:nowrap}
@@ -571,6 +575,89 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .imphow>b{font-size:14px}
 .imphow .siopts{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .impact .sierr{margin:0;color:var(--bad);font-weight:600;font-size:13px}
+.lvcalc{margin:4px 0;padding:8px 10px;border-radius:8px;background:var(--surface2);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 6px}
+.lvcalc>span{color:var(--muted);font-size:12px;width:100%}
+.lvleft{margin:6px 0 2px;font-size:14px}.lvleft b{color:var(--accent);font-size:16px}.lvleft small{color:var(--muted);font-size:12px;display:block}
+.lvsec input[type=date]{min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);background:var(--surface2);color:var(--fg);color-scheme:dark;font:inherit}
+.cloudlist{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cloudlist li{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cloudlist li>div{flex:1 1 170px;min-width:0}.cloudlist b{display:block;overflow-wrap:anywhere}.cloudlist small{color:var(--muted);font-size:12px}
+.cloudlist li.cur{border-color:var(--accent)}
+.cloudnew{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cloudnew input{flex:1 1 180px;min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface2);color:var(--fg);font:inherit}
+.cloudbanner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:rgba(227,196,135,.08);font-size:13.5px}
+.cloudbanner span{flex:1 1 240px}.cloudbanner small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cloudmsg{font-size:13px;color:var(--muted);margin:4px 0}.cloudmsg.bad{color:var(--bad)}
+.acctbtns{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap}
+.loginbox{position:relative;z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.loginbox .who{font-size:13px;color:var(--muted)}.loginbox .who b{color:var(--fg)}
+.loginmenu{position:absolute;right:0;top:calc(100% + 6px);width:min(300px,86vw);display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.loginmenu p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.loginmenu .lkakao{background:#FEE500;color:#191600;border-color:#FEE500;font-weight:700}
+.loginmenu .lgoogle{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700}
+.loginmenu a{font-size:12px;color:var(--muted)}
+.acctbtns button{background:var(--accent-soft);color:var(--accent);border-color:rgba(217,190,133,.4);font-weight:600}
+.acctbtns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.memview{display:none;flex-direction:column;gap:14px}
+body[data-view="members"] .memview{display:flex}
+body[data-view="members"] .work,body[data-view="members"] #homeView,body[data-view="members"] .doneview,body[data-view="members"] .savebtns{display:none!important}
+.memhd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.memhd h2{margin:0;font-size:22px}.memhd small{color:var(--muted)}
+.memhd .mnavs{display:flex;align-items:center;gap:6px;margin-left:auto}
+.memhd .mnavs b{min-width:96px;text-align:center}
+.memstat{display:flex;flex-direction:column;gap:6px}
+.memstat p{margin:0;font-size:13.5px}.memstat .ok{color:var(--good,#8fc79a)}.memstat .bad{color:var(--bad)}
+.memth{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}.memth small{color:var(--muted)}.memth>button[data-mtbulk]{margin-left:auto}
+.memth .mtpart button{padding:4px 12px;min-height:30px}
+label.mtnl{display:inline-flex;align-items:center;gap:4px}label.mtnl i{font-style:normal;color:var(--muted);font-size:13px}
+input.mtname{font:inherit;font-size:16px;font-weight:700;color:var(--fg);background:var(--surface2);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;width:180px}
+input.mtname:hover,input.mtname:focus{border-color:var(--line2);background:var(--surface2)}
+.memaddteam{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.memaddteam input{font:inherit;color:var(--fg);background:var(--surface2);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;min-height:34px;flex:1 1 180px;max-width:260px}
+.memscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.mem{border-collapse:collapse;width:auto;font-size:13px}
+table.mem th,table.mem td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;white-space:nowrap}
+table.mem thead th{background:var(--surface2);font-size:12px;color:var(--muted);font-weight:600;position:sticky;top:0}
+table.mem thead th small{display:block;font-weight:400;font-size:11px}
+table.mem td.l{text-align:left}
+table.mem th:first-child,table.mem td:first-child{width:32px;padding:6px 4px}
+table.mem tr[data-mp] td:nth-child(2),table.mem thead th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface)}
+table.mem thead th:nth-child(2){background:var(--surface2);z-index:2}
+table.mem input{font:inherit;color:var(--fg);background:var(--surface2);border:1px solid var(--line2);border-radius:6px;padding:4px 6px;min-height:30px}
+table.mem input[type=date]{color-scheme:dark;width:140px}
+table.mem input.mn{width:64px;text-align:center}
+table.mem input.mname{width:92px;font-weight:600}
+table.mem input.mpil{width:120px}
+table.mem .auto{color:var(--muted);font-size:12px}
+table.mem input.over{border-color:#e8913a;background:rgba(232,145,58,.18);color:#f3a95c;font-weight:700}
+table.mem .overtx{display:block;font-size:10.5px;color:#f3a95c;margin-top:2px}
+.pilbox{display:flex;gap:4px;align-items:center;justify-content:center}
+table.mem input.mpd{width:48px;text-align:center}
+.pilbox .pladd{min-height:30px;padding:2px 9px;font-weight:700}
+.memsave{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.membar{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line2);border-radius:14px;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+.membar .mbinfo{flex:1 1 200px;font-size:12.5px;color:var(--muted);min-width:0}
+.membar .mbinfo b.ov{color:#f3a95c}
+.membar .mbgo{display:flex;gap:6px;flex-wrap:wrap}
+body[data-view="members"] .toast{bottom:96px}
+.memth button[data-mgoteam]{white-space:nowrap}
+.memwarn{border:1px solid #e8913a;background:rgba(232,145,58,.08);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.memwarn h3{margin:0;font-size:15px;color:#f3a95c}
+.memwarn ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.memwarn li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px}
+.memwarn li>span{flex:1 1 220px}
+.memwarn .seg button{padding:4px 10px;min-height:30px}
+.memwarn .wbtns{display:flex;gap:8px;flex-wrap:wrap}
+table.mem .left b{color:var(--accent);font-size:15px}
+table.mem .pv{font-weight:600}
+table.mem td.d1c .seg button{padding:4px 10px;min-height:30px}
+table.mem .seg,.memth .seg,.memwarn .seg,.memaddteam .seg{flex-wrap:nowrap;flex-shrink:0}
+table.mem .seg button,.memth .seg button,.memwarn .seg button,.memaddteam .seg button{white-space:nowrap;flex-shrink:0}
+table.mem td.d1c{min-width:110px}
+.pvex{margin-top:6px}.pvsrc{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+table.mem tr.maddrow td{background:transparent;text-align:left}
+table.mem input.madd{width:220px}
+.memnote{font-size:12.5px;color:var(--muted);margin:0}
+@media (max-width:640px){.memhd .mnavs{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .promo{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none}
 .promo:hover{border-color:var(--accent)}
@@ -611,15 +698,21 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
       <button id="btnLoad" type="button" hidden title="관리자 전용">작업 파일 열기</button>
       <input id="fileIn" type="file" accept=".json,application/json" hidden>
     </div>
+    <div class="grp acctbtns" id="acctBtns" hidden>
+      <button id="btnMem" type="button" aria-pressed="false" title="근무자 이름·입사일·연차·필휴일을 한 화면에서 입력해요">👥 팀원정보</button>
+      <button id="btnCloud" type="button" title="내 계정에 팀원정보를 저장하고 다른 기기에서도 불러와요">☁ 내 저장함</button>
+    </div>
+    <div class="grp loginbox" id="loginBox" hidden></div>
   </header>
 
   <section class="home" id="homeView">
     <h2>어떤 근무표를 짤까요?</h2>
+    <div class="cloudbanner" id="cloudBanner" hidden></div>
     <div class="picks">
       <button type="button" class="pick pnight" data-mode="night"><span class="pk"><b class="shN">N</b></span><strong>심야 근무표</strong><span class="pd">N 근무 · 연속 근무 최대 3일 · 역할(색) 배정</span><span class="pc" id="homeNight"></span><em>심야 근무표 작성하기 →</em></button>
       <button type="button" class="pick pday" data-mode="day"><span class="pk"><b class="shA">A</b><b class="shC">C</b></span><strong>주간 근무표</strong><span class="pd">A·C 근무(B 선택) · 이틀 근무 순서와 휴무 위치 · A·C 횟수</span><span class="pc" id="homeDay"></span><em>주간 근무표 작성하기 →</em></button>
     </div>
-    <p class="note">입력한 근무표는 이 브라우저에 저장돼요. 맨 위의 <b>근무짜</b>를 누르면 언제든 이 화면으로 돌아와요.</p>
+    <p class="note">입력한 근무표는 이 브라우저에 저장돼요. 맨 위의 <b>근무짜</b>를 누르면 언제든 이 화면으로 돌아와요.<span id="cloudHomeNote" hidden> 맨 위 <b>👥 팀원정보</b>에서 근무자 이름·입사일·연차·필휴일을 한 번에 넣고, <b>☁ 내 저장함</b>에 저장하면 내 Claude 계정으로 다른 폰·PC에서도 이어서 쓸 수 있어요.</span></p>
   </section>
 
   <div class="modebar work"><button type="button" id="goHome" class="sm2">← 처음 화면</button><h2 id="modeTitle"></h2><div class="seg eq" id="modeSeg" style="--n:2"><button type="button" data-mode="night">심야 근무표</button><button type="button" data-mode="day">주간 근무표</button></div></div>
@@ -755,8 +848,21 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
   </section>
   <div class="finwarn" id="finWarn" hidden></div>
 
+  <section class="memview" id="memView" aria-labelledby="memTitle">
+    <div class="memhd">
+      <button type="button" id="btnMemBack">← 돌아가기</button>
+      <div><small>내 Claude 계정에 저장되는 팀원 정보</small><h2 id="memTitle">👥 팀원정보</h2></div>
+      <div class="mnavs"><button type="button" class="mnav" id="memPrev" aria-label="이전 달">◀</button><b id="memMonth"></b><button type="button" class="mnav" id="memNext" aria-label="다음 달">▶</button></div>
+    </div>
+    <section class="panel memstat" id="memStat"></section>
+    <div class="memwarn" id="memWarn" hidden></div>
+    <div id="memBody"></div>
+    <div class="membar" id="memBar"></div>
+    <p class="memnote">· <b>필휴일</b>은 한 칸에 날짜 하나씩 숫자로 넣어요(기본 2칸, <b>+</b>로 최대 3칸). 넣으면 이번 달 근무표의 그 날짜가 필휴로 칠해지고, 칸을 비우면 그 필휴가 지워져요.<br>· <b>쓸 연월차</b>가 잔여 연차보다 많으면 칸이 <b style="color:#f3a95c">주황색</b>으로 표시되고, ‘팀원정보 저장’을 누를 때 그대로 쓸지 줄일지 고를 수 있어요.<br>· <b>잔여 연차</b>를 직접 고치면 ‘사용’ 일수가 그만큼 맞춰져요. 보유 일수는 입사일로 자동 계산되며, 회사 기준과 다르면 ‘보유’ 칸에 직접 넣어요.<br>· 팀 이름 옆 <b>심야/주간</b>을 누르면(두 번) 팀 파트를 바꿀 수 있어요. 이번 달부터 이미 배정된 근무 칸은 비워지니 근무표를 다시 만들어 주세요.<br>· <b>근무 횟수·세부 설정 일괄 적용</b>을 누르면 그 팀 근무자를 모두 골라 A·C 횟수, 요일별 최소 일수 같은 설정을 한 번에 넣어요.<br>· <b>1일 근무</b>는 이번 달 1일에 근무를 넣을지 정해요. 아래 작은 글씨의 <b>전월 연속</b>은 지난달 말일까지 끊기지 않고 이어서 근무한 일수예요(예: 지난달 29·30·31일 근무 → 3일, 30·31일 → 2일, 31일 휴무 → 0일). 3일이면 1일에 근무할 때 4일 연속이 돼서 자동으로 ‘불가’가 돼요. 전월 연속은 저장된 전월 근무표가 있으면 자동으로 넣어요. 선호 근무형태·역할·근무 횟수 같은 나머지 설정은 ‘세부 설정’에서 바꾸면 그대로 저장돼요.</p>
+  </section>
+
   <p class="note"><b>규칙</b> · 근무일수 = 그 달 평일 − 공휴일 · 연월차는 근무 1일로 계산 · 필휴는 휴무일 중 날짜를 지정하는 것(최대 3일) · 연속 근무는 최대 3일, 각자 고른 선호 근무형태(2일/3일)를 우선 · 연월차·필휴·휴무는 연속 근무를 끊음 · ‘1일 근무’ 체크를 끄면 그 사람은 1일에 근무가 배정되지 않음 · 전월 연속이 3일이면 1일 근무 체크가 자동으로 꺼짐<br>
-  <b>주간</b> · 근무 파트: 심야(N만) / 주간(A·C, B는 선택) · ‘날짜별 인원 설정’ 표에서 N·A·B·C별 당일 최소·최대 인원을 정함(B 근무는 주간 근무자 중 ‘B 근무 넣기’를 고른 사람에게만 배정) · 주간 선호: 이틀 연속 근무 순서(A→C 또는 C→A)와 휴무를 붙일 위치(A 앞·뒤, C 앞·뒤) · N 다음날 A·B는 쉬는 시간이 부족해 배정하지 않고, N 다음날 C는 되도록 피함 · 칠하기의 A·B·C는 그 칸을 해당 근무로 고정<br>
+  <b>주간</b> · 근무 파트: 심야(N만) / 주간(A·C, B는 선택) · 근무 횟수를 따로 정하지 않으면 사람마다 A와 C를 같은 횟수로 맞추고, 주간 근무일이 홀수라 꼭 1번 차이가 날 때는 전월에 A를 더 했으면 C를, C를 더 했으면 A를 하나 더 넣음 · ‘날짜별 인원 설정’ 표에서 N·A·B·C별 당일 최소·최대 인원을 정함(B 근무는 주간 근무자 중 ‘B 근무 넣기’를 고른 사람에게만 배정) · 주간 선호: 이틀 연속 근무 순서(A→C 또는 C→A)와 휴무를 붙일 위치(A 앞·뒤, C 앞·뒤) · N 다음날 A·B는 쉬는 시간이 부족해 배정하지 않고, N 다음날 C는 되도록 피함 · 칠하기의 A·B·C는 그 칸을 해당 근무로 고정<br>
   <b>사용법</b> · 이름 옆 ‘세부 설정’을 누르면 근무 파트·선호 근무형태·전월 연속·1일 근무·연월차·주간 선호·역할·근무 횟수를 한 창에서 정합니다 · 팀 이름·근무자 이름은 표에서 바로 고치고, 이름 옆 ×로 삭제, ‘+ 근무자 추가’·‘+ 팀(매장) 추가’ 칸에 입력 후 Enter로 추가합니다 · 칠하기 도구를 고르고 칸을 누르거나 끌어서 칠합니다(같은 것을 다시 누르면 지워짐) · ‘사용할 연월차 일수’ 칸에 일수를 넣고 ‘연월차 랜덤 넣기’를 누르면 그 일수만큼 무작위 날짜에 넣고 근무를 다시 배정합니다(빗금 칸, 다시 누르면 새로 뽑음) · 날짜 머리글을 누르면 공휴일을 켜고 끕니다 · 최소 인원 칸의 숫자를 날짜별로 바꿀 수 있습니다 · 입력 내용은 이 브라우저에 자동 보관됩니다</p>
 
   <a class="promo" href="https://usingus1.github.io/jarotrip/" target="_blank" rel="noopener">
@@ -784,6 +890,8 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 <div class="rpop" id="rulePop" role="dialog" aria-label="역할 설정" hidden></div>
 <div class="detshade" id="detShade" hidden></div>
 <aside class="detpanel" id="detPanel" role="dialog" aria-label="세부 설정" hidden></aside>
+<div class="detshade" id="cloudShade" hidden></div>
+<aside class="detpanel" id="cloudPanel" role="dialog" aria-label="내 저장함" hidden></aside>
 
 <script>
 (function(){
@@ -807,10 +915,10 @@ const teamPart=t=>t&&t.part==='day'?'day':'night';
 const partOf=p=>teamPart(S.teams.find(t=>t.id===p.team)); // 근무자의 파트는 팀의 파트
 const tInMode=t=>mode==='home'||teamPart(t)===mode;
 const inMode=p=>mode==='home'||partOf(p)===mode;
-function defaultDefaults(){return {newPart:'night',night:{pref:'2',roles:'auto'},day:{pref:'2',dayOrder:'AC',offPref:'',roles:'no',useB:'no'}};}
+function defaultDefaults(){return {newPart:'night',night:{pref:'2',roles:'auto'},day:{pref:'2',dayOrder:'CA',offPref:'',roles:'no',useB:'no',doV:2}};}
 const useBOf=p=>partOf(p)!=='night'&&(p.useB!=null?!!p.useB:defOf(p).useB==='yes');
 const defOf=p=>{if(!S.defaults)S.defaults=defaultDefaults();return S.defaults[partOf(p)]||S.defaults.night;};
-const dayOrderOf=p=>p.dayOrder||defOf(p).dayOrder||'AC';
+const dayOrderOf=p=>p.dayOrder||defOf(p).dayOrder||'CA';
 const offPrefOf=p=>p.offPref!=null?p.offPref:(defOf(p).offPref||'');
 const OFF_TXT={'':'상관없음',A_before:'A 앞',A_after:'A 뒤',C_before:'C 앞',C_after:'C 뒤'};
 const isLeave=x=>x==='Y'||x==='y';
@@ -823,7 +931,7 @@ const EXTRA_HOL={
 };
 function defaultHolidays(y,m){const mm=pad(m);return [...FIXED_HOL,...(EXTRA_HOL[y]||[])].filter(s=>s.startsWith(mm+'-')).map(s=>+s.slice(3)).filter(d=>d<=dim(y,m)).sort((a,b)=>a-b);}
 
-let S=null, brush='P', viewTeam='all';
+let S=null, brush='P', viewTeam='all', memOn=false, memPrevMode='home';
 
 /* ---------- 상태 ---------- */
 const mkOf=(y,m)=>y+'-'+pad(m);
@@ -844,7 +952,23 @@ function M(){
     if(!md.cells[p.id]||md.cells[p.id].length!==D) md.cells[p.id]=Array(D).fill('');
     if(!md.role[p.id]||md.role[p.id].length!==D) md.role[p.id]=Array(D).fill('');
   }
+  syncPrev(md);
   return md;
+}
+function prevAutoOf(p){ // 저장된 전월 근무표에서 계산한 전월 연속(없으면 null)
+  const [py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)],pc=pmd&&pmd.cells&&pmd.cells[p.id];
+  return pc&&pc.some(x=>x)?trailingN(pc):null;
+}
+function syncPrev(md){ // 전월 근무표가 있는 근무자는 전월 연속을 항상 그 근무표로 맞춤
+  md.prevAuto=md.prevAuto||{};
+  for(const p of S.people){
+    const n=prevAutoOf(p);
+    if(n==null){delete md.prevAuto[p.id];continue;}
+    const old=md.prevAuto[p.id];
+    if(old===n&&md.prev[p.id]===n)continue;
+    md.prev[p.id]=n;md.prevAuto[p.id]=n;
+    if(n>=3)md.d1[p.id]=false;else if(old!=null&&old>=3&&md.d1[p.id]===false)delete md.d1[p.id];
+  }
 }
 function normalize(o){ // 이전 버전 파일: 월차(W)를 연월차(Y)로 합침, 기본 설정 추가, 팀 파트 채우기
   const OLDR={r1:'보라',r2:'녹색',r3:'연보라'},NEWR={r1:'역할1',r2:'역할2',r3:'역할3'}; // 예전 기본 역할 이름(색 이름)은 역할1·2·3으로
@@ -852,6 +976,7 @@ function normalize(o){ // 이전 버전 파일: 월차(W)를 연월차(Y)로 합
   (o.teams||[]).forEach(t=>{if(t.part)return;const mem=(o.people||[]).filter(p=>p.team===t.id),dn=mem.filter(p=>p.part==='day').length;t.part=mem.length&&dn*2>=mem.length?'day':'night';});
   if(!o.defaults){o.defaults=defaultDefaults();const dp=o.defaultPref==='3'?'3':'2';['night','day'].forEach(k=>{o.defaults[k].pref=dp;});}
   if(o.defaults.newPart!=='day')o.defaults.newPart='night';
+  if(o.defaults.day&&!o.defaults.day.doV){o.defaults.day.dayOrder='CA';o.defaults.day.doV=2;} // 주간 이틀 순서 기본값을 C→A로
   for(const k in o.months){const md=o.months[k];for(const id in md.cells)md.cells[id]=md.cells[id].map(x=>x==='W'?'Y':x);md.d1=md.d1||{};md.leave=md.leave||{};md.prev=md.prev||{};md.mins=md.mins||{};}
   return o;
 }
@@ -885,7 +1010,27 @@ function cal(){
   for(let d=1;d<=D;d++){const w=new Date(y,m-1,d).getDay(),h=hol.has(d),off=w===0||w===6||h;if(!off)wd++;days.push({d,w,h,off});}
   return {D,days,workdays:wd};
 }
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* ---------- 입사일 → 보유 연월차(개근 가정 참고값) ---------- */
+function parseYMD(x){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function fullMonths(a,b){let n=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())n--;return Math.max(0,n);}
+const annualDays=yrs=>yrs<1?0:Math.min(25,15+Math.floor((yrs-1)/2)); // 1년 15일, 이후 2년마다 1일, 최대 25일
+const fmtD=x=>String(Math.round(x*10)/10);
+function leaveCalc(p){ // 기준일 = 근무 월 1일
+  const h=parseYMD(p.hire);if(!h)return null;
+  const ref=new Date(S.year,S.month-1,1);if(ref<h)return {y:0,w:0,note:'이 달 1일에는 아직 입사 전이에요'};
+  const mo=fullMonths(h,ref),w=mo<12?Math.min(mo,11):0,hy=h.getFullYear(),ry=ref.getFullYear();
+  if(S.leaveBasis!=='fiscal'){
+    const yrs=Math.floor(mo/12);
+    return {y:annualDays(yrs),w,note:mo<12?`입사 ${mo}개월 · 1년 미만은 한 달 개근할 때마다 월차 1일(최대 11일)`:`근속 ${yrs}년 · 입사일(${h.getMonth()+1}월 ${h.getDate()}일)마다 새로 생겨요`};
+  }
+  let y=0,note;
+  if(ry===hy){note=`입사한 해 · 연차는 내년 1월 1일에 생겨요${w?' · 월차는 한 달 개근마다 1일':''}`;}
+  else if(ry===hy+1){const yl=(hy%4===0&&(hy%100!==0||hy%400===0))?366:365,days=Math.round((new Date(hy,11,31)-h)/864e5)+1;y=Math.round(15*days/yl*10)/10;note=`입사한 해에 일한 ${days}일만큼 비례(15일 × ${days}/${yl})${w?' · 입사 1년 전까지 월차도 계속 생겨요':''}`;}
+  else{const yrs=ry-hy-1;y=annualDays(yrs);note=`1월 1일 기준 근속 ${yrs}년차로 계산`;}
+  return {y,w,note};
+}
+function leaveHave(p){if(p.leaveOwn!=null)return p.leaveOwn;const c=leaveCalc(p);return c?Math.round((c.y+c.w)*10)/10:null;}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}try{cloudAuto();}catch(e){}}
 function restore(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&o.v===1&&Array.isArray(o.teams))return normalize(o);}}catch(e){}return null;}
 
 /* ---------- 예시 데이터 ---------- */
@@ -1075,10 +1220,27 @@ function targetsOf(md,p,raw){ // 그 달의 목표. 연월차로 근무할 날�
 function leaveDays(md,p){const lv=md.leave[p.id];return lv!=null?lv:md.cells[p.id].filter(isLeave).length;}
 function needDays(md,p,c){return Math.max(0,c.workdays-leaveDays(md,p));} // 이번 달 실제로 근무해야 하는 날
 function weekdayOcc(){const D=dim(S.year,S.month),o=[0,0,0,0,0,0,0];for(let d=1;d<=D;d++)o[new Date(S.year,S.month-1,d).getDay()]++;return o;}
+function actualCnt(md,p){ // 이번 달 근무표에 실제로 들어간 A·C 횟수와 요일별 근무 일수(근무가 하나도 없으면 null)
+  const cells=md.cells[p.id]||[],wd=[0,0,0,0,0,0,0];let A=0,C=0,any=0;
+  cells.forEach((x,d)=>{const u=String(x).toUpperCase();if(u==='N'||u==='A'||u==='B'||u==='C'){any++;wd[new Date(S.year,S.month-1,d+1).getDay()]++;if(u==='A')A++;else if(u==='C')C++;}});
+  return any?{A,C,wd}:null;
+}
+function autoShow(md,p){ // 자동일 때 칸에 보여 줄 A·C 값과 설명
+  const ac=actualCnt(md,p);
+  if(ac&&partOf(p)==='day')return {A:ac.A,C:ac.C,why:'자동 · 지금 근무표에 들어간 횟수'};
+  const a=autoAC(md,p);if(a)return {...a,why:'자동 · A와 C 같게'};
+  return null;
+}
+function autoAC(md,p){ // A·C 횟수를 정하지 않았을 때 자동으로 짜는 횟수(B 근무를 넣는 사람은 정해지지 않음)
+  if(partOf(p)!=='day'||useBOf(p))return null;
+  const X=needDays(md,p,cal()),h=Math.floor(X/2);if(X%2===0)return {A:h,C:h};
+  return acBiasOf(p)>0?{A:h+1,C:h}:{A:h,C:h+1};
+}
 function cntSummary(md,p){
   const t=targetsOf(md,p),parts=[];
   if(t.A!=null)parts.push('A'+t.A);if(t.C!=null)parts.push('C'+t.C);
   if(t.wd)Object.keys(t.wd).sort().forEach(k=>parts.push(DOW[k]+'≥'+t.wd[k]));
+  if(t.A==null&&t.C==null){const a=autoAC(md,p);if(a)parts.unshift(`<i class="rs-auto">A${a.A} C${a.C}</i>`);}
   return parts.length?`<span class="cnts">${parts.join(' ')}</span>`:'<span class="rs-auto">자동</span>';
 }
 function cleanRoles(md){
@@ -1110,6 +1272,11 @@ function assignRoles(fillOnly){ // fillOnly: 이미 나눈 역할은 두고 빈�
 }
 
 /* ---------- 자동 배정 (담금질 탐색) ---------- */
+function acBiasOf(p){ // 전월 근무표에서 A가 더 많았으면 -1(이번 달 C를 하나 더), C가 많았으면 +1, 같거나 없으면 선호 순서의 앞쪽(C→A면 C)을 하나 더
+  const [py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)],cells=pmd&&pmd.cells&&pmd.cells[p.id];if(!cells)return dayOrderOf(p)==='AC'?1:-1;
+  let a=0,c=0;cells.forEach(x=>{if(x==='A'||x==='a')a++;else if(x==='C'||x==='c')c++;});
+  return a>c?-1:c>a?1:(dayOrderOf(p)==='AC'?1:-1);
+}
 function solve(){
   const c=cal(),md=M(),D=c.D;
   const tIdx=new Map(S.teams.map((t,i)=>[t.id,i]));
@@ -1128,7 +1295,7 @@ function solve(){
     return {k,p,w,fixed,free,need,warn,pref:prefOf(p),prev:Math.min(+(md.prev[p.id]||0),6),t:tIdx.get(p.team),
       allowed:allowedShifts(p,t,md,D),order:dayOrderOf(p)==='AC'?[1,3]:[3,1],
       offX:off?(off[0]==='A'?1:3):-1,offBefore:off.endsWith('before'),wf:[],of:[],
-      bMax:(useBOf(p)&&p.bMax!=null)?p.bMax:-1,tg:targetsOf(md,p)};
+      bMax:(useBOf(p)&&p.bMax!=null)?p.bMax:-1,tg:targetsOf(md,p),acBias:acBiasOf(p)};
   });
   const dowOf=Array.from({length:D},(_,d)=>new Date(S.year,S.month-1,d+1).getDay());
   const T=S.teams.length;
@@ -1175,6 +1342,12 @@ function solve(){
       if(nB>o.bMax)cst+=500*(nB-o.bMax);
     }
     const tg=o.tg;
+    if(tg.A==null&&tg.C==null&&o.allowed.includes(1)&&o.allowed.includes(3)){ // A·C 횟수를 따로 정하지 않았으면 A와 C를 같게
+      let nA=0,nC=0;for(let d=0;d<D;d++){if(w[d]===1)nA++;else if(w[d]===3)nC++;}
+      const df=nA-nC;
+      if((nA+nC)%2===0)cst+=150*Math.abs(df);
+      else{const want=o.acBias;cst+=want?150*Math.abs(df-want):150*(Math.abs(df)-1);} // 홀수면 1차이는 피할 수 없음: 전월에 적게 한 쪽을 하나 더
+    }
     if(tg.A!=null||tg.C!=null||tg.wd){ // 사람별 근무 횟수 목표: A·C 횟수, 요일별 근무 일수
       let nA=0,nC=0;const wc=[0,0,0,0,0,0,0];
       for(let d=0;d<D;d++){const s=w[d];if(s<0)continue;if(s===1)nA++;else if(s===3)nC++;wc[dowOf[d]]++;}
@@ -1351,9 +1524,9 @@ function renderSum(md,c){ // 근무표를 만든 뒤: 근무자별 조별 근무
         `<td><button type="button" class="sm2" data-det="${p.id}">세부 설정 ›</button></td></tr>`;
     });
   });
-  el.innerHTML=`<div class="sumhd"><h2>근무자별 근무일수 요약</h2><span class="note">${S.month}월 · ${day?'A·B·C':'N'} 조별로 실제 들어간 날 수예요. 작은 숫자는 목표(근무할 날·정한 횟수), 빨간 칸은 목표와 다른 곳이에요.</span></div>`+
+  keepX(el,'.sumscroll',()=>{el.innerHTML=`<div class="sumhd"><h2>근무자별 근무일수 요약</h2><span class="note">${S.month}월 · ${day?'A·B·C':'N'} 조별로 실제 들어간 날 수예요. 작은 숫자는 목표(근무할 날·정한 횟수), 빨간 칸은 목표와 다른 곳이에요.</span></div>`+
     `<div class="sumscroll"><table class="sumt"><thead><tr><th>이름</th>${cols.map(k=>`<th><b class="sh${k}">${k}</b></th>`).join('')}<th>근무 합계</th><th>연월차</th><th>필휴</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`+
-    `<p class="sumtip">✎ 근무일수를 바꾸고 싶으면 그 사람의 <b>‘세부 설정’</b>에서 A·C 횟수나 요일별 최소 일수, 연월차 일수를 조정한 뒤 <b>‘근무표 만들기 실행’</b>을 다시 눌러 주세요.</p>`;
+    `<p class="sumtip">✎ 근무일수를 바꾸고 싶으면 그 사람의 <b>‘세부 설정’</b>에서 A·C 횟수나 요일별 최소 일수, 연월차 일수를 조정한 뒤 <b>‘근무표 만들기 실행’</b>을 다시 눌러 주세요.</p>`;});
 }
 $('#sumPanel').addEventListener('click',e=>{const b=e.target.closest('button[data-det]');if(b)openDet(b.dataset.det);});
 function renderBoard(boards,v,md,c){ // 날짜별 인원 설정: 전체 적용 + 날짜별 개별 지정, 최소·최대
@@ -1401,15 +1574,15 @@ function renderHome(){
   $('#homeNight').textContent=cntOf('night');$('#homeDay').textContent=cntOf('day');
   if(mode!=='home'){$('#modeTitle').textContent=`${S.year}년 ${S.month}월 ${PART_TXT[mode]} 근무표`;document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));}
 }
-function all(){if(mode==='home')doneOn=false;document.body.dataset.view=mode==='home'?'home':(doneOn?'done':'work');renderHome();renderTop();render();persist();}
+function all(){if(mode==='home')doneOn=false;try{drawBanner();}catch(e){}document.body.dataset.view=memOn?'members':(mode==='home'?'home':(doneOn?'done':'work'));renderHome();renderTop();render();if(memOn)renderMem();$('#btnMem').setAttribute('aria-pressed',memOn);persist();}
 function enterMode(m){
-  doneOn=false;mode=m;viewTeam='all';closeDet();closeRulePop();clearRead();
+  doneOn=false;memOn=false;mode=m;viewTeam='all';closeDet();closeRulePop();clearRead();
   let made=null;
   if(!S.teams.some(t=>teamPart(t)===m)){made=newTeam(nextTeamName(),m);S.sample=false;solve();assignRoles();}
   all();window.scrollTo(0,0);const g=$('#gridwrap');g.scrollTop=0;g.scrollLeft=0;
   toast(made?`${PART_TXT[m]} 근무표를 시작해요. ${made.name}과 근무자 2명을 만들어 두었어요`:`${PART_TXT[m]} 근무표`);
 }
-function goHome(){mode='home';closeDet();closeRulePop();clearRead();all();window.scrollTo(0,0);}
+function goHome(){mode='home';memOn=false;closeDet();closeRulePop();clearRead();all();window.scrollTo(0,0);}
 
 /* ---------- 알림 ---------- */
 let toastT;function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3000);}
@@ -1439,7 +1612,7 @@ function renderDefaults(){
   $('#defTitle').innerHTML=`기본 설정 <span class="lbl">${PART_TXT[k]} 근무표 전체에 적용되는 기본값</span>`;
   $('#defGrid').innerHTML=`<div class="dcard" data-dpart="${k}"><h3>${INFO[k][0]} 근무자 기본값</h3><p class="note">${INFO[k][1]}</p>`+
     `<div class="drow"><span>선호 근무형태</span>${segEq('data-dv',[['2','2일 근무 우선'],['3','3일 근무 우선']],o.pref,'data-dk="pref"')}</div>`+
-    (day?`<div class="drow"><span>주간 선호 근무형태 · 이틀 연속 순서</span>${segEq('data-dv',[['AC','A → C'],['CA','C → A']],o.dayOrder,'data-dk="dayOrder"')}</div>`+
+    (day?`<div class="drow"><span>주간 선호 근무형태 · 이틀 연속 순서</span>${segEq('data-dv',[['CA','C → A'],['AC','A → C']],o.dayOrder,'data-dk="dayOrder"')}</div>`+
          `<div class="drow"><span>주간 선호 근무형태 · 휴무 위치</span>${segEq('data-dv',Object.entries(OFF_TXT),o.offPref||'','data-dk="offPref"')}</div>`+
          `<div class="drow"><span>B 근무</span>${segEq('data-dv',[['yes','B 근무 넣기'],['no','B 근무 빼기']],o.useB||'no','data-dk="useB"')}</div>`:'')+
     `<div class="drow"><span>역할(색) 배정</span>${segEq('data-dv',[['auto','역할 넣기'],['no','역할 빼기']],o.roles,'data-dk="roles"')}</div>`+
@@ -1640,6 +1813,16 @@ function detSummary(md,p){
   if(t.wd)Object.keys(t.wd).sort().forEach(k=>tags.push(DOW[k]+'≥'+t.wd[k]));
   return `<span class="dsum">${tags.map(x=>`<em>${x}</em>`).join('')}</span><span class="dgo">설정 ›</span>`;
 }
+function acInputs(md,p,X,t){
+  const au=(t.A==null&&t.C==null)?autoShow(md,p):null,f=k=>t[k]!=null?t[k]:(au?au[k]:'');
+  return `<label><b class="shA">A</b><input type="number" id="cntA" min="0" max="${X}" value="${f('A')}" placeholder="자동"${au?' class="autov"':''}>일</label>`+
+    `<label><b class="shC">C</b><input type="number" id="cntC" min="0" max="${X}" value="${f('C')}" placeholder="자동"${au?' class="autov"':''}>일</label>`+
+    (au?`<em class="autotag">${au.why}</em>`:(t.A==null&&t.C==null?'<em class="autotag">자동 · B 근무를 넣는 사람은 근무표를 만들면 A·C 횟수가 정해져요(A와 C는 같게)</em>':'<em class="autotag own">직접 정함</em>'));
+}
+function wdInput(md,p,k,wd,occ){ // 요일별 최소 근무 일수 칸: 직접 정하지 않았으면 지금 근무표에 들어간 일수(없으면 0)를 흐리게
+  const own=wd[k]!=null,ac=own?null:actualCnt(md,p),val=own?wd[k]:(ac?ac.wd[k]:0);
+  return `<label class="${k===0||k===6?'we':''}"><em>${DOW[k]}</em><input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${val}"${own?'':' class="autov"'} title="${own?'직접 정함':'자동'}"><small>${own?'직접':'자동'} · 최대 ${occ[k]}</small></label>`;
+}
 let detPid=null;
 function cntBodyHTML(p,md,c){
   const X=needDays(md,p,c),L=leaveDays(md,p),t=md.targets[p.id]||{},day=partOf(p)==='day',useB=useBOf(p),occ=weekdayOcc(),v=x=>x!=null?x:'';
@@ -1653,13 +1836,23 @@ function cntBodyHTML(p,md,c){
   }
   return `<p class="cntx">이번 달 근무할 날 <b>${X}일</b><span>기준 근무일수 ${c.workdays}일 − 연월차 ${L}일</span></p>`+
     (day?`<div class="drow2"><span>근무 형태별 횟수 (A + C${useB?' + B':''} = ${X}일)</span><div class="acrow">`+
-      `<label><b class="shA">A</b><input type="number" id="cntA" min="0" max="${X}" value="${v(t.A)}" placeholder="자동">일</label>`+
-      `<label><b class="shC">C</b><input type="number" id="cntC" min="0" max="${X}" value="${v(t.C)}" placeholder="자동">일</label></div></div>`:'')+
-    `<div class="drow2"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 비워 두면 자동)</span><div class="wdgrid">`+
-      [1,2,3,4,5,6,0].map(k=>`<label class="${k===0||k===6?'we':''}"><em>${DOW[k]}</em><input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${v(wd[k])}" placeholder="-"><small>최대 ${occ[k]}</small></label>`).join('')+
+      acInputs(md,p,X,t)+`</div></div>`:'')+
+    `<div class="drow2"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 자동이면 흐린 숫자는 ${actualCnt(md,p)?'지금 근무표에 들어간 일수':'최소 없음(0)'})</span><div class="wdgrid">`+
+      [1,2,3,4,5,6,0].map(k=>wdInput(md,p,k,wd,occ)).join('')+
     `</div></div>`+
     `<p class="note cntmsg${bad?' bad':''}">${msg.length?esc(msg.join(' · ')):'숫자를 넣으면 근무표 만들기 실행 때 그 횟수에 맞춰 짭니다. 최대값을 넘거나 합계가 맞지 않게는 넣을 수 없어요.'}</p>`+
-    `<button type="button" id="cntClear" class="sm2">근무 횟수 모두 자동으로</button>`;
+    `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 최소 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div>`;
+}
+function leaveSecHTML(p,md){
+  const lc=leaveCalc(p),auto=lc?Math.round((lc.y+lc.w)*10)/10:null,own=p.leaveOwn,have=leaveHave(p),used=+(p.leaveUsed||0),L=leaveDays(md,p);
+  return `<section class="lvsec"><h4>입사일 · 보유 연월차 <small>${S.year}년 ${S.month}월 1일 기준</small></h4>`+
+    `<div class="drow2"><span>입사일</span><label class="inl"><input type="date" id="detHire" value="${esc(p.hire||'')}" max="2099-12-31"></label></div>`+
+    `<div class="drow2"><span>계산 기준 (모든 근무자에게 같이 적용)</span>${segEq('data-lbasis',[['hire','입사일 기준'],['fiscal','회계연도(1월 1일) 기준']],S.leaveBasis==='fiscal'?'fiscal':'hire')}</div>`+
+    (lc?`<p class="lvcalc">자동 계산 <b>연차 ${fmtD(lc.y)}일</b> + <b>월차 ${lc.w}일</b> = <b>${fmtD(auto)}일</b><span>${esc(lc.note)}</span></p>`:'<p class="note">입사일을 넣으면 보유 연차·월차를 자동으로 계산해요.</p>')+
+    `<div class="drow2"><span>보유 연월차 (회사 기준과 다르면 직접 고치기)</span><label class="inl"><input type="number" id="detLeaveOwn" min="0" max="60" step="0.5" value="${own!=null?own:''}" placeholder="${auto!=null?fmtD(auto):'-'}">일</label>${own!=null?' <button type="button" class="sm2" id="leaveOwnClear">자동 계산으로</button>':''}</div>`+
+    `<div class="drow2"><span>이미 쓴 연월차 (이번 달 전까지)</span><label class="inl"><input type="number" id="detLeaveUsed" min="0" max="60" step="0.5" value="${p.leaveUsed!=null?p.leaveUsed:''}" placeholder="0">일</label></div>`+
+    (have!=null?`<p class="lvleft">남은 연월차 <b>${fmtD(have-used)}일</b><small>이번 달 근무표의 연월차 ${L}일까지 쓰면 ${fmtD(have-used-L)}일 남아요</small></p>`:'')+
+    `<p class="note">개근을 가정한 참고값이에요. 결근·회사 규정에 따라 다를 수 있어요.</p></section>`;
 }
 function drawDet(){
   if(detBulk){drawBulk();return;}
@@ -1672,11 +1865,13 @@ function drawDet(){
     `<div class="dnav"><button type="button" data-dnav="-1" aria-label="이전 근무자"${idx<=0?' disabled':''}>◀</button><button type="button" data-dnav="1" aria-label="다음 근무자"${idx>=all_.length-1?' disabled':''}>▶</button><button type="button" data-dclose aria-label="닫기">×</button></div></header>`+
     `<button type="button" class="tobulk" data-tobulk title="이 사람을 포함해 여러 명을 골라 같은 설정을 한꺼번에 넣어요">👥 여러 명에게 한꺼번에 설정하기 ›</button>`+
     `<section><h4>선호 근무형태</h4>${segEq('data-dpref',[['2','2일 근무 우선'],['3','3일 근무 우선']],String(prefOf(p)))}</section>`+
-    `<section><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${segEq('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),String(pv))}</section>`+
+    (prevAutoOf(p)!=null?`<section><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${segEq('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),String(pv),'disabled')}<p class="note">저장된 ${prevYM()[1]}월 근무표에서 자동으로 넣었어요. 전월 근무표를 고치면 같이 바뀌어요.</p><p class="note pvex"><b>예시</b> · 지난달 29·30·31일에 이어서 근무했다면 <b>3일</b>, 30·31일만 근무했다면 <b>2일</b>, 31일에 쉬었다면 <b>0일</b>이에요. 연속 근무는 최대 3일이라, 3일이면 이번 달 1일에 근무할 때 4일 연속이 돼서 ‘1일 근무’가 자동으로 ‘불가’가 돼요.</p></section>`:
+    `<section><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${segEq('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),String(pv))}<p class="note">저장된 전월 근무표가 없어서 직접 넣어요.</p><p class="note pvex"><b>예시</b> · 지난달 29·30·31일에 이어서 근무했다면 <b>3일</b>, 30·31일만 근무했다면 <b>2일</b>, 31일에 쉬었다면 <b>0일</b>이에요. 연속 근무는 최대 3일이라, 3일이면 이번 달 1일에 근무할 때 4일 연속이 돼서 ‘1일 근무’가 자동으로 ‘불가’가 돼요.</p></section>`)+
     `<section><h4>1일 근무</h4>${segEq('data-dd1',[['yes','가능'],['no','불가']],d1?'yes':'no')}${pv>=3?'<p class="note">전월 연속이 3일이라 1일에 근무하면 4일 연속이 돼요</p>':''}</section>`+
     `<section><h4>사용할 연월차 일수</h4><label class="inl"><input type="number" id="detLeave" min="0" max="${c.workdays}" value="${lv==null?'':lv}" placeholder="-">일</label><p class="note">근무표 만들기 실행 때 이 일수만큼 연월차를 넣어요. 비우면 직접 칠한 칸만 써요.</p></section>`+
+    leaveSecHTML(p,md)+
     (day?`<section><h4>주간 선호 근무형태</h4>`+
-      `<div class="drow2"><span>이틀 연속 근무 순서</span>${segEq('data-do',[['AC','A → C'],['CA','C → A']],dayOrderOf(p))}</div>`+
+      `<div class="drow2"><span>이틀 연속 근무 순서</span>${segEq('data-do',[['CA','C → A'],['AC','A → C']],dayOrderOf(p))}</div>`+
       `<div class="drow2"><span>휴무를 붙일 위치</span>${segEq('data-off',Object.entries(OFF_TXT),offPrefOf(p))}</div>`+
       `<div class="drow2"><span>B 근무</span>${segEq('data-useb',[['yes','B 근무 넣기'],['no','B 근무 빼기']],useBOf(p)?'yes':'no')}</div>`+
       (useBOf(p)?`<div class="drow2"><span>B 근무 최대 일수</span><label class="inl"><input type="number" min="0" max="31" id="bMaxIn" value="${p.bMax!=null?p.bMax:''}" placeholder="제한 없음">일</label></div>`:'')+
@@ -1695,7 +1890,7 @@ function closeDet(){ // 확인하지 않은 변경은 되돌림
   if(detPid&&detDirty&&detSnap){S=normalize(JSON.parse(detSnap));render();toast('확인하지 않아서 바꾼 내용을 적용하지 않았어요');}
   detPid=null;detBulk=null;detSnap=null;detDirty=false;$('#detPanel').hidden=true;$('#detShade').hidden=true;
 }
-function detConfirm(){const ch=detDirty,nb=detBulk?detTargets().length:0;detDirty=false;detSnap=null;render();persist();detPid=null;detBulk=null;$('#detPanel').hidden=true;$('#detShade').hidden=true;toast(ch?(nb?`${nb}명의 `:'')+'세부 설정을 적용했어요. ‘근무표 만들기 실행’을 누르면 근무에 반영돼요':'바뀐 내용이 없어요');}
+function detConfirm(){const ch=detDirty,nb=detBulk?detTargets().length:0;detDirty=false;detSnap=null;render();if(memOn)renderMem();persist();detPid=null;detBulk=null;$('#detPanel').hidden=true;$('#detShade').hidden=true;toast(ch?(nb?`${nb}명의 `:'')+'세부 설정을 적용했어요. ‘근무표 만들기 실행’을 누르면 근무에 반영돼요':'바뀐 내용이 없어요');}
 function detApply(msg){detDirty=true;drawDet();if(msg)toast(msg);}
 $('#detShade').addEventListener('click',closeDet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detPid)closeDet();});
@@ -1735,9 +1930,15 @@ function detClickOne(b,p,md,ctx){ // 세부 설정 버튼 하나를 한 사람�
     p.roleRule[b.dataset.rid]=b.dataset.rr;ctx.roles=2;return '';
   }
   if(b.id==='cntClear'){delete md.targets[p.id];return '근무 횟수를 모두 자동으로 되돌렸어요';}
+  if(b.id==='cntClearAC'||b.id==='cntClearWd'){const t=md.targets[p.id];if(t){if(b.id==='cntClearAC'){delete t.A;delete t.C;}else delete t.wd;if(!Object.keys(t).length)delete md.targets[p.id];}
+    return b.id==='cntClearAC'?'근무 형태별 횟수를 자동으로 되돌렸어요':'요일별 최소 근무 일수를 자동으로 되돌렸어요';}
+  if(b.dataset.lbasis){S.leaveBasis=b.dataset.lbasis;return '연월차 계산 기준을 바꿨어요(모든 근무자에게 적용)';}
+  if(b.id==='leaveOwnClear'){delete p.leaveOwn;return '보유 연월차를 자동 계산으로 되돌렸어요';}
 }
 function detChangeOne(el,p,md,c){ // 세부 설정 숫자 칸 하나를 한 사람에게 적용. 처리하지 않는 칸이면 undefined
   const n=parseInt(el.value,10),blank=el.value.trim()===''||isNaN(n);let msg='';
+  if(el.id==='detHire'){if(parseYMD(el.value))p.hire=el.value;else delete p.hire;return '';}
+  if(el.id==='detLeaveOwn'||el.id==='detLeaveUsed'){const f=parseFloat(el.value),k=el.id==='detLeaveOwn'?'leaveOwn':'leaveUsed';if(el.value.trim()===''||isNaN(f))delete p[k];else p[k]=Math.max(0,Math.min(60,Math.round(f*2)/2));return '';}
   if(el.id==='detLeave'){if(blank)delete md.leave[p.id];else md.leave[p.id]=Math.max(0,Math.min(c.workdays,n));return '';}
   if(el.id==='bMaxIn'){if(blank)delete p.bMax;else p.bMax=Math.max(0,Math.min(31,n));return '';}
   if(el.id!=='cntA'&&el.id!=='cntC'&&el.dataset.wd==null)return undefined;
@@ -1782,7 +1983,7 @@ function openBulk(pre){
   const pan=$('#detPanel');pan.hidden=false;$('#detShade').hidden=false;pan.scrollTop=0;drawDet();
 }
 function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그 값을, 서로 다르면 아무것도 고르지 않은 상태로 보여 줌
-  const pan=$('#detPanel'),md=M(),c=cal(),day=mode==='day',L_=S.people.filter(inMode),sel=detTargets(),keep=pan.scrollTop;
+  const pan=$('#detPanel'),md=M(),c=cal(),L_=S.people.filter(inMode),sel=detTargets(),keep=pan.scrollTop,day=mode==='day'||(mode==='home'&&sel.length>0&&sel.every(p=>partOf(p)==='day'));
   const com=f=>{if(!sel.length)return undefined;const v=f(sel[0]);return sel.every(p=>f(p)===v)?v:undefined;};
   const seg=(attr,opts,f)=>segEq(attr,opts,com(f)??'\u0000');
   const num=(id,f,max,ph)=>{const v=com(f);return `<input type="number" id="${id}" min="0" max="${max}" value="${v==null?'':v}" placeholder="${v===undefined&&sel.length>1?'제각각':ph}">`;};
@@ -1791,7 +1992,7 @@ function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그
   const tv=(p,k)=>{const t=md.targets[p.id]||{};return t[k]!=null?t[k]:null;},wv=(p,k)=>{const t=md.targets[p.id]||{};return t.wd&&t.wd[k]!=null?t.wd[k]:null;};
   const anyB=day&&sel.some(useBOf);
   pan.innerHTML=
-    `<header class="dhd"><div><small>${PART_TXT[mode]} · ${sel.length}명 선택</small><h3>세부 설정 일괄 변경</h3></div>`+
+    `<header class="dhd"><div><small>${mode==='home'?'전체 팀':PART_TXT[mode]} · ${sel.length}명 선택</small><h3>세부 설정 일괄 변경</h3></div>`+
     `<div class="dnav"><button type="button" data-dclose aria-label="닫기">×</button></div></header>`+
     `<section class="bpick"><h4>적용할 근무자 <small>여기서 고른 사람 모두에게 아래 설정이 똑같이 들어가요</small></h4>`+
       `<div class="bbtns"><button type="button" class="sm2" data-ball="all">전체 선택</button><button type="button" class="sm2" data-ball="none">전체 해제</button>`+
@@ -1799,11 +2000,11 @@ function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그
       `<div class="blist">${L_.map(p=>`<label><input type="checkbox" data-bsel="${p.id}"${detBulk.has(p.id)?' checked':''}>${esc(p.name)}</label>`).join('')}</div>`+
       `<p class="note">고른 사람끼리 값이 서로 다른 항목은 아무것도 선택되지 않은 채로 보여요. 바꾼 항목만 적용되고, 건드리지 않은 항목은 사람마다 그대로예요.</p></section>`+
     `<section class="bset"><h4>선호 근무형태</h4>${seg('data-dpref',[['2','2일 근무 우선'],['3','3일 근무 우선']],p=>String(prefOf(p)))}</section>`+
-    `<section class="bset"><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${seg('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),p=>String(+(md.prev[p.id]||0)))}</section>`+
+    `<section class="bset"><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${seg('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),p=>String(+(md.prev[p.id]||0)))}<p class="note pvex"><b>예시</b> · 지난달 29·30·31일에 이어서 근무했다면 <b>3일</b>, 30·31일만 근무했다면 <b>2일</b>, 31일에 쉬었다면 <b>0일</b>이에요. 연속 근무는 최대 3일이라, 3일이면 이번 달 1일에 근무할 때 4일 연속이 돼서 ‘1일 근무’가 자동으로 ‘불가’가 돼요.</p></section>`+
     `<section class="bset"><h4>1일 근무</h4>${seg('data-dd1',[['yes','가능'],['no','불가']],p=>md.d1[p.id]!==false?'yes':'no')}</section>`+
     `<section class="bset"><h4>사용할 연월차 일수</h4><label class="inl">${num('detLeave',p=>md.leave[p.id]==null?null:md.leave[p.id],c.workdays,'-')}일</label><p class="note">비우면 직접 칠한 칸만 써요.</p></section>`+
     (day?`<section class="bset"><h4>주간 선호 근무형태</h4>`+
-      `<div class="drow2"><span>이틀 연속 근무 순서</span>${seg('data-do',[['AC','A → C'],['CA','C → A']],dayOrderOf)}</div>`+
+      `<div class="drow2"><span>이틀 연속 근무 순서</span>${seg('data-do',[['CA','C → A'],['AC','A → C']],dayOrderOf)}</div>`+
       `<div class="drow2"><span>휴무를 붙일 위치</span>${seg('data-off',Object.entries(OFF_TXT),offPrefOf)}</div>`+
       `<div class="drow2"><span>B 근무</span>${seg('data-useb',[['yes','B 근무 넣기'],['no','B 근무 빼기']],p=>useBOf(p)?'yes':'no')}</div>`+
       (anyB?`<div class="drow2"><span>B 근무 최대 일수 <small>(B 근무 넣는 사람만)</small></span><label class="inl">${num('bMaxIn',p=>p.bMax!=null?p.bMax:null,31,'제한 없음')}일</label></div>`:'')+
@@ -1814,11 +2015,12 @@ function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그
     `<section class="bset"><h4>근무 횟수 · ${S.month}월</h4>`+
       `<p class="cntx">이번 달 근무할 날 <b>${minX===maxX?minX:minX+'~'+maxX}일</b><span>${minX===maxX?'':'연월차 일수가 달라 사람마다 달라요'}</span></p>`+
       `<p class="note">넣은 A·C 횟수와 요일별 최소 일수는 <b>비율</b>로 기억해요. 사람마다 연월차를 빼고 근무할 날에 맞춰 그 비율대로 자동으로 늘리거나 줄여서 짜요. (예: A 10·C 10 → 근무할 날 18일인 사람은 A 9·C 9)</p>`+
-      (day?`<div class="drow2"><span>근무 형태별 횟수</span><div class="acrow"><label><b class="shA">A</b>${num('cntA',p=>tv(p,'A'),maxX,'자동')}일</label><label><b class="shC">C</b>${num('cntC',p=>tv(p,'C'),maxX,'자동')}일</label></div></div>`:'')+
+      (!day&&mode==='home'&&sel.some(p=>partOf(p)==='day')?'<p class="note">A·C 횟수는 주간 근무자만 골랐을 때 넣을 수 있어요.</p>':'')+
+      (day?`<div class="drow2"><span>근무 형태별 횟수</span><div class="acrow"><label><b class="shA">A</b>${num('cntA',p=>tv(p,'A'),maxX,'자동')}일</label><label><b class="shC">C</b>${num('cntC',p=>tv(p,'C'),maxX,'자동')}일</label></div>${(()=>{const g={};sel.filter(p=>partOf(p)==='day'&&tv(p,'A')==null&&tv(p,'C')==null).forEach(p=>{const a=autoShow(md,p),k=a?`A ${a.A} · C ${a.C}`:'근무표를 만들면 정해짐(B 근무)';(g[k]=g[k]||[]).push(p.name);});const ks=Object.keys(g);return ks.length?`<p class="note autolist">자동으로 들어가는 횟수 · ${ks.map(k=>`<b>${k}</b> ${esc(g[k].join(', '))}`).join(' / ')}</p>`:'';})()}</div>`:'')+
       `<div class="drow2"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 비워 두면 자동)</span><div class="wdgrid">`+
         [1,2,3,4,5,6,0].map(k=>{const v=com(p=>wv(p,k));return `<label class="${k===0||k===6?'we':''}"><em>${DOW[k]}</em><input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${v==null?'':v}" placeholder="${v===undefined&&sel.length>1?'?':'-'}"><small>최대 ${occ[k]}</small></label>`;}).join('')+
       `</div></div>`+
-      `<button type="button" id="cntClear" class="sm2">근무 횟수 모두 자동으로</button></section>`+
+      `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 최소 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div></section>`+
     `<footer class="dft"><span class="dst ${detDirty?'dirty':'ok'}">${detDirty?`● 바뀐 내용이 있어요. ‘확인’을 눌러야 ${sel.length}명에게 적용돼요`:'✓ 아직 바꾼 내용이 없어요'}</span>`+
     `<div class="dbtns"><button type="button" data-dcancel>취소</button><button type="button" class="primary" data-dok>확인</button></div></footer>`;
   pan.scrollTop=keep;
@@ -1870,14 +2072,12 @@ function drawCntPop(){
   pop.innerHTML=`<h3>${esc(p.name)} 근무 횟수 · ${S.month}월</h3>`+
     `<p class="cntx">이번 달 근무할 날 <b>${X}일</b><span>기준 근무일수 ${c.workdays}일 − 연월차 ${L}일</span></p>`+
     (day?`<div class="rprow col"><span>근무 형태별 횟수 (A + C${useB?' + B':''} = ${X}일)</span><div class="acrow">`+
-      `<label><b class="shA">A</b><input type="number" id="cntA" min="0" max="${X}" value="${v(t.A)}" placeholder="자동">일</label>`+
-      `<label><b class="shC">C</b><input type="number" id="cntC" min="0" max="${X}" value="${v(t.C)}" placeholder="자동">일</label>`+
-      `</div></div>`:'')+
-    `<div class="rprow col"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 비워 두면 자동)</span><div class="wdgrid">`+
-      [1,2,3,4,5,6,0].map(k=>`<label class="${k===0||k===6?'we':''}"><em>${DOW[k]}</em><input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${v(wd[k])}" placeholder="-"><small>최대 ${occ[k]}</small></label>`).join('')+
+      acInputs(md,p,X,t)+`</div></div>`:'')+
+    `<div class="rprow col"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 자동이면 흐린 숫자는 ${actualCnt(md,p)?'지금 근무표에 들어간 일수':'최소 없음(0)'})</span><div class="wdgrid">`+
+      [1,2,3,4,5,6,0].map(k=>wdInput(md,p,k,wd,occ)).join('')+
     `</div></div>`+
     `<p class="note cntmsg${bad?' bad':''}">${msg.length?esc(msg.join(' · ')):'숫자를 넣으면 근무표 만들기 실행 때 그 횟수에 맞춰 짭니다. 최대값을 넘거나 합계가 맞지 않게는 넣을 수 없어요.'}</p>`+
-    `<div class="readact"><button type="button" id="cntClear" class="sm2">모두 자동으로</button><button type="button" class="close">닫기</button></div>`;
+    `<div class="readact">${day?'<button type="button" id="cntClearAC" class="sm2">형태별 자동</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 자동</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button><button type="button" class="close">닫기</button></div>`;
 }
 function openCntPop(pid,anchor){
   rulePid=null;dayPid=null;cntPid=pid;const pop=$('#rulePop');drawCntPop();pop.hidden=false;
@@ -1917,6 +2117,8 @@ $('#rulePop').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!cntPid)return;
   if(b.classList.contains('close')){cntPid=null;return;}
   if(b.id==='cntClear'){delete M().targets[cntPid];render();persist();drawCntPop();toast('근무 횟수를 모두 자동으로 되돌렸어요');}
+  if(b.id==='cntClearAC'||b.id==='cntClearWd'){const md=M(),t=md.targets[cntPid];if(t){if(b.id==='cntClearAC'){delete t.A;delete t.C;}else delete t.wd;if(!Object.keys(t).length)delete md.targets[cntPid];}
+    render();persist();drawCntPop();toast(b.id==='cntClearAC'?'근무 형태별 횟수를 자동으로 되돌렸어요':'요일별 최소 근무 일수를 자동으로 되돌렸어요');}
 });
 
 /* ---------- 사람별 주간 선호(AC/CA, 휴무 위치) ---------- */
@@ -1925,7 +2127,7 @@ function drawDayPop(){
   const p=S.people.find(x=>x.id===dayPid),pop=$('#rulePop');if(!p){pop.hidden=true;return;}
   const o=dayOrderOf(p),f=offPrefOf(p);
   pop.innerHTML=`<h3>${esc(p.name)} 주간 선호 근무형태</h3>`+
-    `<div class="rprow col"><span>이틀 연속 근무 순서</span>${segEq('data-do',[['AC','A → C'],['CA','C → A']],o)}</div>`+
+    `<div class="rprow col"><span>이틀 연속 근무 순서</span>${segEq('data-do',[['CA','C → A'],['AC','A → C']],o)}</div>`+
     `<div class="rprow col"><span>휴무를 붙일 위치</span>${segEq('data-off',Object.entries(OFF_TXT),f)}</div>`+
     `<div class="rprow col"><span>B 근무</span>${segEq('data-useb',[['yes','B 근무 넣기'],['no','B 근무 빼기']],useBOf(p)?'yes':'no')}</div>`+
     (useBOf(p)?`<div class="rprow"><span>B 근무 최대 일수</span><label class="bmax"><input type="number" min="0" max="31" id="bMaxIn" value="${p.bMax!=null?p.bMax:''}" placeholder="제한 없음" aria-label="B 근무 최대 일수">일</label></div>`:'')+
@@ -2099,7 +2301,7 @@ function renderRead(){
        `<td><input type="number" min="0" max="6" value="${r.streak}" data-rs="${i}" aria-label="${esc(r.name)} 전월 연속">${r.streak>=3?' <span class="hi">1일 불가</span>':''}</td>`+
        `<td>${keep&&r.pid?(+(md.prev[r.pid]||0)):'-'}</td></tr>`;
   });
-  $('#photoOut').innerHTML=h+`</tbody></table></div>`;
+  keepX($('#photoOut'),'.readtbl',()=>{$('#photoOut').innerHTML=h+`</tbody></table></div>`;});
   renderImpAct();
 }
 function renderImpAct(){
@@ -2430,7 +2632,7 @@ function settingsSnap(){
   const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o[k]!=null)r[k]=clone(o[k]);});return r;};
   return {app:'geunmuzza',v:1,year:S.year,month:S.month,mode,roles:clone(S.roles),defaults:clone(S.defaults),
     teams:teams.map(t=>pick(t,['id','name','part','min','dayMin','dayMax','roleNeed','roleMax'])),
-    people:S.people.filter(p=>ids.has(p.team)).map(p=>({...pick(p,['id','name','team','pref','dayOrder','offPref','useB','bMax','roleRule']),
+    leaveBasis:S.leaveBasis||'hire',people:S.people.filter(p=>ids.has(p.team)).map(p=>({...pick(p,['id','name','team','pref','dayOrder','offPref','useB','bMax','roleRule','hire','leaveOwn','leaveUsed']),
       leave:md.leave[p.id],targets:clone(md.targets[p.id]),d1:md.d1[p.id],prev:md.prev[p.id]}))};
 }
 function readSettings(wb){
@@ -2442,7 +2644,7 @@ function renderSetImport(o){
   if(!o){box.innerHTML='';renderImpAct();return;}
   const day=o.mode==='day';
   const opts=[
-    ['people','사람별 세부 설정',`선호 근무형태${day?' · 이틀 순서 · 휴무 위치 · B 근무':''} · 역할 고정/제외`,true],
+    ['people','사람별 세부 설정',`선호 근무형태${day?' · 이틀 순서 · 휴무 위치 · B 근무':''} · 역할 고정/제외 · 입사일·보유 연월차`,true],
     ['targets','근무 횟수 목표',day?'A·C 횟수 · 요일별 최소 일수':'요일별 최소 일수',true],
     ['leave','연월차 일수','지난달에 넣은 일수 그대로예요. 달마다 다르면 빼 두세요',false],
     ['teams','날짜별 인원 설정의 ‘전체 적용’ 값','근무형태별 최소·최대, 역할 인원 (날짜별로 따로 정한 값은 달이 달라 가져오지 않아요)',true],
@@ -2461,7 +2663,7 @@ function applySettings(o,sel){ // 고른 세부사항을 이름이 같은 팀·�
   const done=[];
   if(sel.add){let nt=0;o.teams.forEach(st=>{if(tMap[st.id]||!o.people.some(sp=>sp.team===st.id&&!byName.has(normName(sp.name))))return;const day=(st.part||o.mode)==='day';const t={id:uid(),name:st.name,part:day?'day':'night',min:day?0:3,dayMin:{A:0,B:0,C:0},roleNeed:{}};S.teams.push(t);tMap[st.id]=t;nt++;});if(nt)done.push(`팀 ${nt}개 추가`);}
   if(sel.roles&&o.roles){o.roles.forEach(r=>{const cur=S.roles.find(x=>x.id===r.id);if(cur){cur.name=r.name;cur.color=r.color;}else S.roles.push(clone(r));});done.push('역할');}
-  if(sel.defaults&&o.defaults&&o.defaults[o.mode]){S.defaults[o.mode]=clone(o.defaults[o.mode]);done.push('기본 설정');}
+  if(sel.defaults&&o.defaults&&o.defaults[o.mode]){S.defaults[o.mode]=clone(o.defaults[o.mode]);if(o.leaveBasis)S.leaveBasis=o.leaveBasis;done.push('기본 설정');}
   if(sel.teams){let n=0;o.teams.forEach(st=>{const t=tMap[st.id];if(!t)return;n++;if(st.min!=null)t.min=st.min;['dayMin','dayMax','roleNeed','roleMax'].forEach(k=>{if(st[k]!=null)t[k]=clone(st[k]);else delete t[k];});});if(n)done.push(`팀 ${n}개 인원 설정`);}
   let added=0;
   if(sel.add)o.people.forEach(sp=>{if(byName.has(normName(sp.name)))return;const t=tMap[sp.team]||S.teams.find(x=>teamPart(x)===o.mode);if(!t)return;const p={id:uid(),name:sp.name,team:t.id,part:teamPart(t)};S.people.push(p);byName.set(normName(sp.name),p);added++;});
@@ -2469,7 +2671,7 @@ function applySettings(o,sel){ // 고른 세부사항을 이름이 같은 팀·�
   M();let np=0;
   o.people.forEach(sp=>{
     const p=byName.get(normName(sp.name));if(!p)return;np++;
-    if(sel.people)['pref','dayOrder','offPref','useB','bMax','roleRule'].forEach(k=>{if(sp[k]!=null)p[k]=clone(sp[k]);else delete p[k];});
+    if(sel.people)['pref','dayOrder','offPref','useB','bMax','roleRule','hire','leaveOwn','leaveUsed'].forEach(k=>{if(sp[k]!=null)p[k]=clone(sp[k]);else delete p[k];});
     if(sel.targets){if(sp.targets)md.targets[p.id]=clone(sp.targets);else delete md.targets[p.id];}
     if(sel.leave){if(sp.leave!=null)md.leave[p.id]=sp.leave;else delete md.leave[p.id];}
   });
@@ -2733,6 +2935,359 @@ okBtn.addEventListener('click',e=>{
   else if(t.dataset.tadd){if(t.value.trim())addTeam(t);t.blur();}
   else t.blur(); // 칸을 벗어나면 값이 적용됨
 });
+/* ---------- 👥 팀원정보: 이름·입사일·연차·이번 달 필휴일을 한 화면에서 ---------- */
+let memNewPart='night',memPilN={},memWarnSel=null;
+function leaveOver(md){ // 쓸 연월차 > 잔여 연차인 사람
+  return S.people.map(p=>{const have=leaveHave(p);if(have==null)return null;const left=Math.round((have-(+(p.leaveUsed||0)))*10)/10,use=leaveDays(md,p);return use>left?{p,use,left,set:md.leave[p.id]!=null}:null;}).filter(Boolean);
+}
+function memSaveGo(){ // 경고 확인 뒤 실제 저장
+  $('#memWarn').hidden=true;memWarnSel=null;
+  if(cloudCur&&cloudStale){toast('다른 기기에서 더 새로 저장한 내용이 있어요. 저장함에서 불러오거나 덮어쓸지 골라 주세요');openCloud();return;}
+  if(cloudCur){clearTimeout(cloudT);cloudWrite(cloudCur,cloudCurName).then(ok=>{if(ok&&memOn)renderMem();});}
+  else openCloud();
+}
+function drawMemWarn(){
+  const md=M(),ov=leaveOver(md),box=$('#memWarn');
+  if(!ov.length){box.hidden=true;return;}
+  memWarnSel=memWarnSel||{};
+  box.innerHTML=`<h3>⚠ 쓸 연월차가 잔여 연차보다 많은 사람이 있어요</h3><p class="note">${S.year}년 ${S.month}월 근무표에 넣을 연월차 일수를 확인하고, 사람마다 그대로 쓸지 잔여 일수로 줄일지 골라 주세요.</p><ul>`+
+    ov.map(o=>{const k=memWarnSel[o.p.id]||'keep',cut=Math.max(0,Math.floor(o.left));return `<li><span><b>${esc(o.p.name)}</b> · 쓸 연월차 <b>${o.use}일</b> / 잔여 <b>${fmtD(o.left)}일</b></span>`+
+      (o.set?`<div class="seg">${[['keep','그대로 쓰기'],['cut',`잔여 ${cut}일로 줄이기`]].map(([v,t])=>`<button type="button" data-mw="${v}" data-pid="${o.p.id}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`:'<small class="note">근무표에 직접 칠한 연월차예요. 줄이려면 근무표에서 칸을 지워 주세요</small>')+`</li>`;}).join('')+
+    `</ul><div class="wbtns"><button type="button" class="primary" id="memWarnOk">이대로 저장</button><button type="button" id="memWarnCancel">취소</button></div>`;
+  box.hidden=false;
+}
+const pilDays=(md,p)=>md.cells[p.id].map((x,i)=>x==='P'?i+1:0).filter(Boolean);
+function openMem(){if(!cloudCol)return;closeDet();closeCloud();closeRulePop();clearRead();if(!memOn)memPrevMode=mode;mode='home';memOn=true;all();window.scrollTo(0,0);}
+function closeMem(){memOn=false;mode=memPrevMode||'home';all();window.scrollTo(0,0);}
+const setRanP=p=>{const md=M();if(!md.ran)md.ran={};md.ran[partOf(p)]=false;};
+function keepX(root,sel,fn){ // 다시 그려도 옆으로 밀어 둔 표 위치(가로 스크롤)를 그대로 둠
+  const xs=root?[...root.querySelectorAll(sel)].map(e=>e.scrollLeft):[];fn();
+  if(root)[...root.querySelectorAll(sel)].forEach((e,i)=>{if(xs[i])e.scrollLeft=xs[i];});
+}
+function renderMem(){
+  const md=M(),c=cal(),[py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)];
+  $('#memMonth').textContent=`${S.year}년 ${S.month}월`;
+  const hasPrev=pmd&&S.people.some(p=>prevAutoOf(p)!=null);
+  const st=[];
+  st.push(hasPrev?`<p class="ok">✓ 전월(${pm}월) 근무표가 저장돼 있어요. 전월 연속 근무일수를 자동으로 넣었어요.</p>`:
+    `<p class="bad">전월(${pm}월) 근무표가 아직 없어요. ${pm}월 근무표를 근무짜에서 만들었거나 엑셀로 불러오면 전월 연속이 자동으로 들어가요.</p>`);
+  st.push(cloudCur?(cloudStale?`<p class="bad">다른 기기에서 ‘${esc(cloudCurName)}’에 더 새로 저장한 내용이 있어 자동 저장을 멈췄어요. ☁ 내 저장함에서 불러오거나 덮어써 주세요.</p>`:`<p class="ok">☁ ‘${esc(cloudCurName)}’에 바뀐 내용을 자동으로 저장하고 있어요.</p>`):
+    `<p>아직 내 저장함에 저장하지 않았어요. <button type="button" class="sm2 primary" id="memSave">☁ 내 저장함에 저장하기</button> 한 번 저장하면 그다음부터 자동으로 저장돼요.</p>`);
+  if(S.sample)st.push('<p class="bad">지금은 예시 근무표예요. 처음 화면에서 심야·주간 근무표에 들어가 ‘예시 지우고 새로 시작’을 누르거나 엑셀을 불러온 뒤 쓰세요.</p>');
+  $('#memStat').innerHTML=st.join('');
+  {const ov=leaveOver(md).length,hasN=S.teams.some(t=>teamPart(t)==='night'),hasD=S.teams.some(t=>teamPart(t)==='day');
+   $('#memBar').innerHTML=`<button type="button" class="primary" id="memSaveNow">💾 팀원정보 저장</button>`+
+    `<span class="mbinfo">${cloudCur&&cloudCurAt?`☁ ‘${esc(cloudCurName)}’ · 마지막 저장 ${esc(fmtWhen(cloudCurAt))}`:'아직 내 저장함에 저장하지 않았어요'}${ov?` · <b class="ov">쓸 연월차 초과 ${ov}명</b>`:''}</span>`+
+    `<span class="mbgo">${hasN||!hasD?'<button type="button" data-mgo="night">심야 근무표 짜기 →</button>':''}${hasD||!hasN?'<button type="button" data-mgo="day">주간 근무표 짜기 →</button>':''}</span>`;}
+  const teams=[...S.teams].sort((a,b)=>(teamPart(a)==='day')-(teamPart(b)==='day'));
+  let h='';
+  teams.forEach(t=>{
+    const mem=S.people.filter(p=>p.team===t.id);
+    h+=`<section class="panel memteam"><div class="memth"><label class="mtnl" title="눌러서 팀 이름 고치기"><input class="mtname" data-mtname="${t.id}" value="${esc(t.name)}" aria-label="팀 이름" maxlength="20"><i>✎</i></label><div class="seg mtpart">${['night','day'].map(k=>`<button type="button" data-mtp="${k}" data-tid="${t.id}" aria-pressed="${teamPart(t)===k}">${PART_TXT[k]}</button>`).join('')}</div><small>${mem.length}명</small><button type="button" class="sm2" data-mtbulk="${t.id}"${mem.length?'':' disabled'}>근무 횟수·세부 설정 일괄 적용</button><button type="button" class="sm2 primary" data-mgoteam="${t.id}">이 팀 근무표 짜기 →</button><button type="button" class="danger sm2" data-mtdel="${t.id}">팀 삭제</button></div><div class="memscroll"><table class="mem"><thead><tr>`+
+      `<th>No</th><th>이름</th><th>입사일</th><th>자동 계산<small>연차+월차</small></th><th>보유 연차<small>직접 고치기</small></th><th>사용</th><th>잔여 연차</th><th>${S.month}월 연월차<small>쓸 일수</small></th><th>${S.month}월 필휴일<small>한 칸에 날짜 하나</small></th><th>1일 근무<small>이번 달 1일</small></th><th></th></tr></thead><tbody>`;
+    mem.forEach((p,i)=>{
+      const lc=leaveCalc(p),auto=lc?Math.round((lc.y+lc.w)*10)/10:null,have=leaveHave(p),used=+(p.leaveUsed||0),pa=prevAutoOf(p),lv=md.leave[p.id];
+      const left=have!=null?Math.round((have-used)*10)/10:null,over=left!=null&&leaveDays(md,p)>left;
+      const pd=pilDays(md,p),pn=Math.min(3,Math.max(2,memPilN[p.id]||0,pd.length)),pv=[...pd];while(pv.length<pn)pv.push('');
+      h+=`<tr data-mp="${p.id}"><td class="auto">${i+1}</td>`+
+        `<td class="l"><input class="mname" data-mf="name" value="${esc(p.name)}" aria-label="이름"></td>`+
+        `<td><input type="date" data-mf="hire" value="${esc(p.hire||'')}" max="2099-12-31" aria-label="${esc(p.name)} 입사일"></td>`+
+        `<td class="auto">${lc?`${fmtD(lc.y)}+${lc.w} = <b>${fmtD(auto)}</b>일`:'입사일 없음'}</td>`+
+        `<td><input class="mn" type="number" data-mf="own" min="0" max="60" step="0.5" value="${p.leaveOwn!=null?p.leaveOwn:''}" placeholder="${auto!=null?fmtD(auto):'-'}" aria-label="${esc(p.name)} 보유 연차"></td>`+
+        `<td><input class="mn" type="number" data-mf="used" min="0" max="60" step="0.5" value="${p.leaveUsed!=null?p.leaveUsed:''}" placeholder="0" aria-label="${esc(p.name)} 사용한 연차"></td>`+
+        `<td class="left">${have!=null?`<input class="mn" type="number" data-mf="left" min="0" max="60" step="0.5" value="${fmtD(have-used)}" aria-label="${esc(p.name)} 잔여 연차">`:`<input class="mn" type="number" data-mf="left" min="0" max="60" step="0.5" placeholder="-" aria-label="${esc(p.name)} 잔여 연차">`}</td>`+
+        `<td><input class="mn${over?' over':''}" type="number" data-mf="leave" min="0" max="${c.workdays}" value="${lv!=null?lv:''}" placeholder="${lv==null&&leaveDays(md,p)?leaveDays(md,p):'-'}" aria-label="${esc(p.name)} ${S.month}월 연월차 일수"${over?` title="잔여 연차 ${fmtD(left)}일보다 많아요"`:''}>${over?`<span class="overtx">잔여 ${fmtD(left)}일 초과</span>`:''}</td>`+
+        `<td><div class="pilbox">${pv.map((d,j)=>`<input class="mn mpd" type="number" inputmode="numeric" data-mf="pd" data-i="${j}" min="1" max="${c.D}" value="${d}" placeholder="-" aria-label="${esc(p.name)} ${S.month}월 필휴일 ${j+1}">`).join('')}${pn<3?`<button type="button" class="sm2 pladd" data-mpadd="${p.id}" title="필휴 칸 추가(최대 3칸)" aria-label="${esc(p.name)} 필휴 칸 추가">+</button>`:''}</div></td>`+
+        (()=>{const pvn=+(md.prev[p.id]||0),ok=md.d1[p.id]!==false;return `<td class="d1c"><div class="seg">${[['yes','가능'],['no','불가']].map(([k,t])=>`<button type="button" data-md1="${k}" data-pid="${p.id}" aria-pressed="${(k==='yes')===ok}">${t}</button>`).join('')}</div><span class="pvsrc">전월 연속 ${pvn}일${pa!=null?` (${pm}월 근무표)`:''}</span>${ok&&pvn>=3?'<span class="overtx">1일에 근무하면 4일 연속</span>':''}</td>`;})()+
+        `<td><button type="button" class="sm2" data-det="${p.id}">세부 설정 ›</button> <button type="button" class="danger sm2" data-mdel="${p.id}" aria-label="${esc(p.name)} 삭제">삭제</button></td></tr>`;
+    });
+    h+=`<tr class="maddrow"><td></td><td class="l" colspan="10"><input class="madd" data-madd="${t.id}" placeholder="+ 근무자 추가 (이름 입력 후 Enter, 쉼표로 여러 명)"></td></tr></tbody></table></div></section>`;
+  });
+  if(!teams.length)h='<section class="panel"><p class="note">아직 팀이 없어요. 아래에서 팀을 추가해 주세요.</p></section>';
+  h+=`<section class="panel memaddteam"><b>+ 팀 추가</b><input id="memTeamName" maxlength="20" placeholder="팀 이름 (예: ${esc(nextTeamName())})" aria-label="새 팀 이름">`+
+    `<div class="seg" id="memTeamPart"><button type="button" data-mtpart="night" aria-pressed="${memNewPart==='night'}">심야</button><button type="button" data-mtpart="day" aria-pressed="${memNewPart==='day'}">주간</button></div>`+
+    `<button type="button" class="primary" id="memTeamAdd">팀 추가</button></section>`;
+  const ae=document.activeElement,keep=ae&&ae.closest&&ae.closest('#memBody')&&ae.closest('tr[data-mp]')?[ae.closest('tr').dataset.mp,ae.dataset.mf,ae.dataset.i]:null;
+  const sy=window.scrollY;keepX($('#memBody'),'.memscroll',()=>{$('#memBody').innerHTML=h;});
+  if(keep){const el=$('#memBody').querySelector(`tr[data-mp="${keep[0]}"] [data-mf="${keep[1]}"]${keep[2]!=null?`[data-i="${keep[2]}"]`:''}`);if(el)el.focus({preventScroll:true});}
+  if(Math.abs(window.scrollY-sy)>2)window.scrollTo(0,sy);
+  if(!$('#memWarn').hidden)drawMemWarn();
+}
+function setPil(p,txt){ // "3, 15, 22" → 이번 달 필휴 칸. 돌려주는 값: 안내 문구
+  const md=M(),D=md.cells[p.id].length,nums=[...new Set((String(txt).match(/\d+/g)||[]).map(Number))];
+  const bad=nums.filter(n=>n<1||n>D),ok=nums.filter(n=>n>=1&&n<=D).slice(0,3).sort((a,b)=>a-b); // 입력한 순서로 앞의 3일
+  md.cells[p.id]=md.cells[p.id].map(x=>x==='P'?'':x);
+  ok.forEach(n=>{md.cells[p.id][n-1]='P';});cleanRoles(md);setRanP(p);
+  let msg=ok.length?`${p.name}: ${S.month}월 필휴 ${ok.join(', ')}일`:`${p.name}: ${S.month}월 필휴를 지웠어요`;
+  if(bad.length)msg+=` · ${bad.join(', ')}일은 이 달에 없는 날짜라 뺐어요`;
+  if(nums.length-bad.length>3)msg+=' · 필휴는 최대 3일이라 앞의 3일만 넣었어요';
+  return msg;
+}
+$('#btnMem').addEventListener('click',()=>{if(memOn)closeMem();else openMem();});
+$('#btnMemBack').addEventListener('click',closeMem);
+$('#memPrev').addEventListener('click',()=>{shiftMonth(-1);});
+$('#memNext').addEventListener('click',()=>{shiftMonth(1);});
+$('#memView').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.det){openDet(b.dataset.det);return;}
+  if(b.id==='memSave'){openCloud();return;}
+  if(b.dataset.mgo){enterMode(b.dataset.mgo);return;}
+  if(b.dataset.mgoteam){const t=S.teams.find(x=>x.id===b.dataset.mgoteam);if(!t)return;enterMode(teamPart(t));viewTeam=t.id;render();toast(`${t.name} 근무표`);return;}
+  if(b.id==='memSaveNow'){if(leaveOver(M()).length){memWarnSel={};drawMemWarn();$('#memWarn').scrollIntoView({block:'center'});}else memSaveGo();return;}
+  if(b.dataset.mw){memWarnSel[b.dataset.pid]=b.dataset.mw;drawMemWarn();return;}
+  if(b.id==='memWarnCancel'){$('#memWarn').hidden=true;memWarnSel=null;return;}
+  if(b.id==='memWarnOk'){const md=M();let n=0;
+    leaveOver(md).forEach(o=>{if(o.set&&memWarnSel&&memWarnSel[o.p.id]==='cut'){md.leave[o.p.id]=Math.max(0,Math.floor(o.left));setRanP(o.p);n++;}});
+    if(n){all();toast(`${n}명의 쓸 연월차를 잔여 일수로 줄였어요`);}
+    memSaveGo();return;}
+  if(b.dataset.md1){const p=S.people.find(x=>x.id===b.dataset.pid);if(!p)return;const md=M();
+    if(b.dataset.md1==='yes')delete md.d1[p.id];else md.d1[p.id]=false;setRanP(p);all();
+    toast(`${p.name}: 1일 근무 ${b.dataset.md1==='yes'?'가능':'불가'}${b.dataset.md1==='yes'&&+(md.prev[p.id]||0)>=3?' (전월 연속 3일이라 1일에 근무하면 4일 연속이에요)':''}`);return;}
+  if(b.dataset.mpadd){const md=M(),p=S.people.find(x=>x.id===b.dataset.mpadd);if(!p)return;memPilN[p.id]=Math.min(3,Math.max(2,memPilN[p.id]||0,pilDays(md,p).length)+1);renderMem();
+    const el=$('#memBody').querySelector(`tr[data-mp="${p.id}"] [data-mf="pd"][data-i="${memPilN[p.id]-1}"]`);if(el)el.focus();return;}
+  if(b.dataset.mtpart){memNewPart=b.dataset.mtpart;document.querySelectorAll('#memTeamPart button').forEach(x=>x.setAttribute('aria-pressed',x===b));return;}
+  if(b.id==='memTeamAdd'){
+    const inp=$('#memTeamName'),nm=(inp.value.trim()||nextTeamName()).slice(0,20),part=memNewPart;
+    const t={id:uid(),name:nm,part,min:part==='day'?0:1,dayMin:{A:0,B:0,C:0},roleNeed:{}};S.teams.push(t);S.sample=false;all();
+    toast(`${PART_TXT[part]} ‘${nm}’ 팀을 만들었어요. 팀 아래 칸에서 근무자를 추가해 주세요`);
+    const ni=$('#memBody').querySelector(`[data-madd="${t.id}"]`);if(ni){ni.scrollIntoView({block:'center'});ni.focus();}return;}
+  if(b.dataset.mtbulk){const ids=S.people.filter(p=>p.team===b.dataset.mtbulk).map(p=>p.id);if(!ids.length)return;
+    openBulk(ids[0]);detBulk=new Set(ids);drawDet();
+    setTimeout(()=>{const h=[...$('#detPanel').querySelectorAll('section h4')].find(x=>x.textContent.includes('근무 횟수'));if(h)h.parentElement.scrollIntoView({block:'start'});},50);return;}
+  if(b.dataset.mtp){const t=S.teams.find(x=>x.id===b.dataset.tid),np=b.dataset.mtp;if(!t||teamPart(t)===np)return;
+    armTwice(b,()=>{
+      const mem=S.people.filter(p=>p.team===t.id),cur=mk();undoState=JSON.stringify(S);
+      t.part=np;if(np==='night'&&!t.min)t.min=1;mem.forEach(p=>{p.part=np;});
+      let n=0;
+      for(const k in S.months){if(k<cur)continue;const md=S.months[k];
+        mem.forEach(p=>{const c=md.cells[p.id];if(c)md.cells[p.id]=c.map(x=>{if(isWork(x)){n++;return '';}return x;});if(md.role&&md.role[p.id])md.role[p.id]=md.role[p.id].map(()=>'');
+          const tg=md.targets&&md.targets[p.id];if(tg){delete tg.A;delete tg.C;if(!Object.keys(tg).length)delete md.targets[p.id];}});
+        if(md.ran){md.ran.night=false;md.ran.day=false;}}
+      all();
+      $('#undoMsg').textContent=`${t.name}을(를) ${PART_TXT[np]} 팀으로 바꿨어요.${n?` 이번 달부터 배정된 근무 ${n}칸은 비웠어요(필휴·연월차는 그대로).`:''} ‘근무표 만들기 실행’을 다시 눌러 주세요.`;
+      const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);
+    },'한 번 더');return;}
+  if(b.dataset.mtdel){const tid=b.dataset.mtdel,t=S.teams.find(x=>x.id===tid);if(!t)return;
+    armTwice(b,()=>{
+      const ids=new Set(S.people.filter(p=>p.team===tid).map(p=>p.id));
+      undoState=JSON.stringify(S);S.teams=S.teams.filter(x=>x.id!==tid);S.people=S.people.filter(p=>!ids.has(p.id));
+      for(const k in S.months){const md=S.months[k];ids.forEach(id=>['cells','role','leave','prev','d1','targets','prevAuto'].forEach(f=>{if(md[f])delete md[f][id];}));['mins','dmins','dmax','rneed','rmax'].forEach(f=>{if(md[f])delete md[f][tid];});}
+      if(viewTeam===tid)viewTeam='all';all();
+      $('#undoMsg').textContent=`${t.name}과 근무자 ${ids.size}명을 삭제했어요.`;const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},12000);
+    },'한 번 더 누르면 팀 삭제');return;}
+  if(b.dataset.mdel){const id=b.dataset.mdel,p=S.people.find(x=>x.id===id);if(!p)return;
+    armTwice(b,()=>{
+      undoState=JSON.stringify(S);S.people=S.people.filter(x=>x.id!==id);
+      for(const k in S.months){const md=S.months[k];['cells','role','leave','prev','d1','targets','prevAuto'].forEach(f=>{if(md[f])delete md[f][id];});}
+      all();
+      $('#undoMsg').textContent=`${p.name}을(를) 삭제했어요.`;const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},12000);
+    },'한 번 더 누르면 삭제');return;}
+});
+$('#memView').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();if(e.target.id==='memTeamName'){$('#memTeamAdd').click();return;}e.target.blur();}});
+$('#memView').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.mtname){const t=S.teams.find(x=>x.id===el.dataset.mtname);if(t&&el.value.trim()){const old=t.name;t.name=el.value.trim().slice(0,20);all();if(old!==t.name)toast(`팀 이름을 ‘${t.name}’(으)로 바꿨어요`);}else if(t)el.value=t.name;return;}
+  if(el.id==='memTeamName')return;
+  if(el.dataset.madd){const names=el.value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;const t=S.teams.find(x=>x.id===el.dataset.madd);if(!t)return;
+    names.forEach(n=>S.people.push({id:uid(),name:n.slice(0,20),team:t.id,part:teamPart(t)}));S.sample=false;all();toast(`${t.name}에 ${names.length}명을 추가했어요`);
+    const ni=$('#memBody').querySelector(`[data-madd="${t.id}"]`);if(ni)ni.focus();return;}
+  const tr=el.closest('tr[data-mp]');if(!tr)return;const p=S.people.find(x=>x.id===tr.dataset.mp);if(!p)return;
+  const f=el.dataset.mf,v=el.value.trim(),num=parseFloat(v),blank=v===''||isNaN(num),half=x=>Math.max(0,Math.min(60,Math.round(x*2)/2));
+  let msg='';
+  if(f==='name'){if(v)p.name=v.slice(0,20);}
+  else if(f==='hire'){if(parseYMD(v))p.hire=v;else delete p.hire;}
+  else if(f==='own'){if(blank)delete p.leaveOwn;else p.leaveOwn=half(num);}
+  else if(f==='used'){if(blank)delete p.leaveUsed;else p.leaveUsed=half(num);}
+  else if(f==='left'){ // 잔여를 고치면 사용 일수를 맞춤(보유보다 많으면 보유를 늘림)
+    if(blank)return;const want=half(num),have=leaveHave(p);
+    if(have==null||want>have){p.leaveOwn=want;p.leaveUsed=0;}
+    else p.leaveUsed=half(have-want);
+    msg=`${p.name}: 잔여 연차 ${fmtD(want)}일`;
+  }
+  else if(f==='leave'){const md=M(),c=cal();if(blank)delete md.leave[p.id];else md.leave[p.id]=Math.max(0,Math.min(c.workdays,Math.round(num)));setRanP(p);}
+  else if(f==='pil'){msg=setPil(p,v);}
+  else if(f==='pd'){const vals=[...tr.querySelectorAll('[data-mf="pd"]')].map(x=>x.value.trim()).filter(Boolean);memPilN[p.id]=Math.max(memPilN[p.id]||0,tr.querySelectorAll('[data-mf="pd"]').length);msg=setPil(p,vals.join(' '));}
+  else return;
+  all();if(msg)toast(msg);
+});
+
+/* ---------- ☁ 내 저장함: Claude 로그인 계정별 저장(본인만 볼 수 있음) ---------- */
+let cloudCurAt='';
+let cloudCol=null,cloudList=[],cloudState='off',cloudArm=null,cloudBusy=false,cloudCur=null,cloudCurName='',cloudStale=false,cloudLastJs=null,cloudT=null;
+let CUR_KEY='geunmuzza-cloud-cur',cloudWho='Claude 계정';
+function setCloudCur(id,name,at){cloudCur=id;cloudCurName=name||'';cloudCurAt=id?(at||''):'';try{if(id)localStorage.setItem(CUR_KEY,JSON.stringify({id,name,at}));else localStorage.removeItem(CUR_KEY);}catch(e){}}
+function cloudAuto(){ // 바뀐 내용을 지금 쓰는 저장에 6초 뒤 자동 저장
+  if(!cloudCol||!cloudCur||cloudStale||S.sample)return;
+  clearTimeout(cloudT);cloudT=setTimeout(async()=>{
+    if(cloudBusy){cloudAuto();return;}
+    const js=cloudPayload();if(!js||js===cloudLastJs)return;
+    cloudBusy=true;const at=new Date().toISOString();
+    try{await cloudCol.doc(cloudCur).set({name:cloudCurName,savedAt:at,state:js});cloudLastJs=js;setCloudCur(cloudCur,cloudCurName,at);if(memOn)renderMem();}
+    catch(e){if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 차서 자동 저장하지 못했어요');}
+    finally{cloudBusy=false;}
+  },6000);
+}
+const CLOUD_MAX=240000;
+function memberSnap(){ // 팀원정보 창의 정보만(근무표 칸은 빼고 이번 달 필휴만)
+  const md=M(),cur={pil:{},leave:{},d1:{},prev:{},targets:{}};
+  S.people.forEach(p=>{const d=pilDays(md,p);if(d.length)cur.pil[p.id]=d;if(md.leave[p.id]!=null)cur.leave[p.id]=md.leave[p.id];if(md.d1[p.id]===false)cur.d1[p.id]=false;
+    if(md.prev[p.id])cur.prev[p.id]=md.prev[p.id];if(md.targets[p.id])cur.targets[p.id]=clone(md.targets[p.id]);});
+  return {app:'geunmuzza-members',v:1,year:S.year,month:S.month,defaultPref:S.defaultPref,roles:clone(S.roles),defaults:clone(S.defaults),leaveBasis:S.leaveBasis||'hire',
+    teams:clone(S.teams),people:clone(S.people),cur};
+}
+function cloudPayload(){const js=JSON.stringify(memberSnap());return js.length>CLOUD_MAX?null:js;}
+function applyMemberSnap(o){ // 팀원정보를 불러와 지금 근무표에 넣음. 같은 근무자의 근무표 칸은 그대로 둠
+  const ns={v:1,year:o.year,month:o.month,defaultPref:o.defaultPref||"2",teams:o.teams||[],people:o.people||[],roles:o.roles||defaultRoles(),defaults:o.defaults||defaultDefaults(),leaveBasis:o.leaveBasis||'hire',months:{}};
+  const keep=new Set(ns.people.map(p=>p.id));
+  for(const k in (S.sample?{}:S.months)){const md=clone(S.months[k]);['cells','role','leave','prev','d1','targets','prevAuto'].forEach(f=>{if(md[f])for(const id in md[f])if(!keep.has(id))delete md[f][id];});ns.months[k]=md;}
+  S=normalize(ns);
+  const md=M(),c=o.cur||{};
+  S.people.forEach(p=>{
+    md.cells[p.id]=md.cells[p.id].map(x=>x==='P'?'':x);(c.pil&&c.pil[p.id]||[]).forEach(d=>{if(d>=1&&d<=md.cells[p.id].length)md.cells[p.id][d-1]='P';});
+    if(c.leave&&c.leave[p.id]!=null)md.leave[p.id]=c.leave[p.id];else delete md.leave[p.id];
+    if(c.d1&&c.d1[p.id]===false)md.d1[p.id]=false;else delete md.d1[p.id];
+    if(prevAutoOf(p)==null){if(c.prev&&c.prev[p.id])md.prev[p.id]=c.prev[p.id];else delete md.prev[p.id];}
+    if(c.targets&&c.targets[p.id])md.targets[p.id]=clone(c.targets[p.id]);else delete md.targets[p.id];
+  });
+  cleanRoles(md);md.ran={};
+}
+function cloudSummary(st){const nT=(st.teams||[]).length,nP=(st.people||[]).length;return `팀 ${nT}개 · ${nP}명 · ${st.year}년 ${st.month}월 ${st.app==='geunmuzza-members'?'팀원정보':'근무표(예전 저장)'}`;}
+function cloudDefaultName(){const ts=S.teams.map(t=>t.name).slice(0,3).join('·')||'우리 팀';return `${ts} (${S.month}월)`.slice(0,40);}
+const fmtWhen=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+async function cloudRefresh(){
+  if(!cloudCol)return;cloudState='loading';drawCloud();
+  const tm=setTimeout(()=>{if(cloudState==='loading'){cloudState='slow';drawCloud();}},10000);
+  try{const q=await cloudCol.orderBy('savedAt','desc').limit(50).get();cloudList=q.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));cloudState='ok';}
+  catch(e){cloudState='err';}
+  clearTimeout(tm);drawCloud();
+}
+function drawCloud(){
+  const pan=$('#cloudPanel');if(pan.hidden)return;
+  const L=cloudList,sampleNow=!!S.sample;
+  let body='';
+  if(cloudState==='loading')body='<p class="cloudmsg">저장 목록을 불러오는 중…</p>';
+  else if(cloudState==='slow')body='<p class="cloudmsg bad">저장함에 아직 연결되지 않았어요. 잠시 뒤 다시 열어 주세요.</p>';
+  else if(cloudState==='err')body='<p class="cloudmsg bad">저장 목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';
+  else if(!L.length)body='<p class="cloudmsg">아직 저장한 팀원정보가 없어요. 위에서 이름을 정하고 ‘새로 저장’을 눌러 보세요.</p>';
+  else body='<ul class="cloudlist">'+L.map(it=>{let st=null;try{st=JSON.parse(it.state);}catch(e){}
+    const arm=cloudArm&&cloudArm.id===it.id?cloudArm.k:'';
+    return `<li class="${cloudCur===it.id?'cur':''}"><div><b>${esc(it.name||'이름 없음')}</b><small>${cloudCur===it.id?'<b style="display:inline;color:var(--accent)">지금 쓰는 저장 · 자동 저장 중</b> · ':''}${esc(st?cloudSummary(st):'읽을 수 없는 저장')} · ${esc(fmtWhen(it.savedAt))} 저장</small></div>`+
+      `<button type="button" class="primary sm2" data-cl="load" data-id="${esc(it.id)}"${st?'':' disabled'}>${arm==='load'?'한 번 더 누르면 불러와요':'불러오기'}</button>`+
+      `<button type="button" class="sm2" data-cl="over" data-id="${esc(it.id)}">${arm==='over'?'한 번 더 누르면 덮어써요':'지금 팀원정보로 덮어쓰기'}</button>`+
+      `<button type="button" class="danger sm2" data-cl="del" data-id="${esc(it.id)}">${arm==='del'?'한 번 더 누르면 삭제':'삭제'}</button></li>`;}).join('')+'</ul>';
+  pan.innerHTML=`<header class="dhd"><div><small>내 ${esc(cloudWho)}에만 저장돼요</small><h3>☁ 내 저장함 · 팀원정보</h3></div><div class="dnav"><button type="button" data-clclose aria-label="닫기">×</button></div></header>`+
+    `<section><h4>지금 팀원정보 저장하기</h4>`+
+    (sampleNow?'<p class="cloudmsg">지금은 예시 팀이에요. 내 팀을 만든 뒤에 저장할 수 있어요.</p>':
+    `<div class="cloudnew"><input id="cloudName" maxlength="40" value="${esc(cloudDefaultName())}" aria-label="저장 이름"><button type="button" class="primary" data-cl="new"${cloudBusy?' disabled':''}>새로 저장</button></div>`)+
+    `<p class="note"><b>팀원정보만</b> 저장해요: 팀·근무자 명단과 심야/주간, 입사일·보유·사용 연차, 사람별 세부 설정(선호 근무형태·역할·근무 횟수 등), 팀 인원·기본 설정, 그리고 이번 달의 필휴일·쓸 연월차·1일 근무·전월 연속이에요. 짜 놓은 근무표(N·A·B·C 칸)는 저장하지 않아요. 불러오면 이 정보를 바탕으로 ‘근무표 만들기 실행’을 눌러 근무표를 짜면 돼요. 같은 계정으로 로그인해 이 링크를 열면 다른 폰·PC에서도 불러올 수 있고, ${cloudWho==='Claude 계정'?'다른 사람(이 페이지 주인 포함)은 볼 수 없어요.':'다른 사용자는 볼 수 없어요(<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>).'}</p></section>`+
+    `<section><h4>저장한 팀원정보</h4>${body}</section>`+
+    `<section><h4>파일로 옮기기</h4><div class="cloudnew"><button type="button" class="sm2" data-cl="export"${sampleNow?' disabled':''}>팀원정보 파일로 내보내기</button><button type="button" class="sm2" data-cl="import">파일에서 가져오기</button><input type="file" id="memImport" accept=".json,application/json" hidden></div>`+
+    `<p class="note">Claude 링크와 홈페이지는 저장하는 곳이 달라요. 한쪽에서 ‘파일로 내보내기’를 한 뒤 다른 쪽에서 ‘파일에서 가져오기’를 하면 팀원정보를 옮길 수 있어요. 가져온 뒤 ‘새로 저장’을 누르면 그쪽 저장함에도 저장돼요.</p></section>`;
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='memImport')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  let st;try{st=JSON.parse(await f.text());}catch(err){toast('읽을 수 없는 파일이에요');return;}
+  if(!st||st.app!=='geunmuzza-members'||!Array.isArray(st.teams)){toast('근무짜 팀원정보 파일이 아니에요');return;}
+  undoState=JSON.stringify(S);applyMemberSnap(st);viewTeam='all';clearRead();setCloudCur(null);cloudLastJs=null;
+  if(mode!=='home'&&!S.teams.some(tInMode))mode='home';all();if(cloudCol)drawCloud();
+  $('#undoMsg').textContent='팀원정보 파일을 가져왔어요. 가져오기 전 상태가 필요하면 되돌리세요.';const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);
+  toast('팀원정보를 가져왔어요. ‘새로 저장’을 누르면 내 저장함에도 저장돼요');
+});
+function openCloud(){if(!cloudCol)return;closeDet();cloudArm=null;$('#cloudPanel').hidden=false;$('#cloudShade').hidden=false;drawCloud();cloudRefresh();}
+function closeCloud(){$('#cloudPanel').hidden=true;$('#cloudShade').hidden=true;cloudArm=null;}
+async function cloudWrite(id,name){
+  const js=cloudPayload();if(!js){toast('팀원정보가 너무 커서 저장하지 못했어요');return false;}
+  cloudBusy=true;drawCloud();
+  const at=new Date().toISOString(),again=id===cloudCur;
+  try{await cloudCol.doc(id).set({name:name,savedAt:at,state:js});cloudLastJs=js;cloudStale=false;cloudNone=false;cloudOffer=null;setCloudCur(id,name,at);drawBanner();toast(again?`‘${name}’에 저장했어요`:`‘${name}’(으)로 저장했어요. 이제 바뀐 내용은 자동으로 저장돼요`);if(memOn)renderMem();return true;}
+  catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 안 쓰는 저장을 지운 뒤 다시 해 주세요':'저장하지 못했어요. 잠시 뒤 다시 해 주세요');return false;}
+  finally{cloudBusy=false;}
+}
+$('#btnCloud').addEventListener('click',openCloud);
+$('#cloudShade').addEventListener('click',closeCloud);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cloudPanel').hidden)closeCloud();});
+$('#cloudPanel').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-clclose')){closeCloud();return;}
+  const k=b.dataset.cl,id=b.dataset.id;if(!k||cloudBusy)return;
+  if(k==='export'){const js=cloudPayload();if(js)offerFile(`근무짜_팀원정보_${mk()}.json`,js,'application/json');return;}
+  if(k==='import'){$('#memImport').click();return;}
+  if(k==='new'){const nm=(($('#cloudName')||{}).value||'').trim()||cloudDefaultName();if(await cloudWrite(uid()+Date.now().toString(36),nm))cloudRefresh();else drawCloud();return;}
+  const it=cloudList.find(x=>x.id===id);if(!it)return;
+  if(!cloudArm||cloudArm.id!==id||cloudArm.k!==k){cloudArm={id,k};drawCloud();return;} // 두 번 눌러 확인
+  cloudArm=null;
+  if(k==='load'){
+    closeCloud();if(!loadMemberRec({...it,id},false)){toast('이 저장은 읽을 수 없어요');}return;
+  }
+  if(k==='over'){if(S.sample){toast('예시 근무표는 저장하지 않아요');drawCloud();return;}if(await cloudWrite(id,it.name))cloudRefresh();else drawCloud();return;}
+  if(k==='del'){cloudBusy=true;try{await cloudCol.doc(id).delete();if(cloudCur===id){setCloudCur(null);cloudStale=false;if(memOn)renderMem();}toast(`‘${it.name}’을(를) 삭제했어요`);}catch(err){toast('삭제하지 못했어요. 잠시 뒤 다시 해 주세요');}cloudBusy=false;cloudRefresh();}
+});
+let cloudOffer=null,cloudNone=false; // 이 기기에 내 팀이 이미 있어서 자동으로 불러오지 않은 저장 / 저장한 팀원정보가 아예 없음
+function drawBanner(){
+  const el=$('#cloudBanner');if(!el)return;if(!cloudCol){el.hidden=true;return;}
+  let h='';
+  if(cloudCur&&!S.sample)h=`<span>👥 <b>‘${esc(cloudCurName)}’</b> 팀원정보로 근무표를 짜요<small>이름·연차·세부 설정은 그대로 두고, 이번 달 필휴·연월차만 넣은 뒤 근무표를 만들면 돼요. 바꾼 팀원정보는 자동으로 저장돼요.</small></span><button type="button" data-bn="mem">팀원정보 열기</button>`;
+  else if(cloudOffer)h=`<span>☁ 저장된 팀원정보 <b>‘${esc(cloudOffer.name)}’</b>가 있어요<small>불러오면 팀·근무자·설정이 그 팀원정보로 바뀌어요(이 기기에서 짠 근무표 칸은 같은 근무자라면 그대로 남아요).</small></span><button type="button" class="primary" data-bn="load">불러오기</button>`;
+  else if(cloudNone)h=`<span>👥 팀원정보를 한 번 만들어 두면 다음부터 로그인할 때마다 자동으로 불러와요<small>만들지 않아도 아래에서 지금처럼 근무표를 짤 수 있어요.</small></span><button type="button" class="primary" data-bn="mem">팀원정보 만들기</button>`;
+  el.innerHTML=h;el.hidden=!h;
+}
+function loadMemberRec(it,auto){ // 저장 하나를 불러옴. auto면 로그인할 때 자동으로 불러온 것
+  let st;try{st=JSON.parse(it.state);}catch(err){return false;}
+  if(!st||!Array.isArray(st.teams))return false;
+  const wasSample=!!S.sample;if(!wasSample)undoState=JSON.stringify(S);
+  if(st.app==='geunmuzza-members')applyMemberSnap(st);else S=normalize(st);
+  viewTeam='all';clearRead();cloudLastJs=cloudPayload();cloudStale=false;cloudOffer=null;setCloudCur(it.id,it.name,it.savedAt);
+  if(mode!=='home'&&!S.teams.some(tInMode))mode='home';all();
+  if(!wasSample){$('#undoMsg').textContent=`‘${it.name}’ 팀원정보를 불러왔어요. 불러오기 전 상태가 필요하면 되돌리세요.`;const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);}
+  toast(auto?`내 팀원정보 ‘${it.name}’을(를) 불러왔어요`:`‘${it.name}’을(를) 불러왔어요`);
+  return true;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;
+  if(b.dataset.bn==='mem')openMem();
+  if(b.dataset.bn==='load'&&cloudOffer){if(!loadMemberRec(cloudOffer,false))toast('이 저장은 읽을 수 없어요');drawBanner();}
+});
+async function cloudStart(col,who,key){ // 로그인한 사람의 저장함을 연결: 버튼 보이기, 내 팀원정보 자동으로 불러오기
+  cloudCol=col;cloudWho=who||cloudWho;if(key)CUR_KEY=key;
+  cloudCur=null;cloudCurName='';cloudCurAt='';cloudStale=false;cloudOffer=null;cloudNone=false;
+  $('#acctBtns').hidden=false;$('#cloudHomeNote').hidden=false;
+  cloudLastJs=cloudPayload();
+  try{
+    let rec=null;try{rec=JSON.parse(localStorage.getItem(CUR_KEY)||'null');}catch(e){}
+    if(rec&&rec.id){
+      cloudCur=rec.id;cloudCurName=rec.name||'';cloudCurAt=rec.at||'';
+      try{const d=await cloudCol.doc(rec.id).get();
+        if(!d.exists){setCloudCur(null);}
+        else{const v=d.data();cloudCurName=v.name||cloudCurName;
+          if(v.savedAt&&rec.at&&v.savedAt>rec.at){ // 다른 기기에서 더 새로 저장한 팀원정보 → 바로 불러옴
+            if(!loadMemberRec({id:rec.id,name:v.name,savedAt:v.savedAt,state:v.state},true)){cloudStale=true;toast(`다른 기기에서 ‘${cloudCurName}’에 더 새로 저장했어요. ☁ 내 저장함에서 불러오세요`);}}}
+      }catch(e){}
+    }
+    if(!cloudCur){ // 이 기기에서 처음: 가장 최근 팀원정보를 찾음
+      try{const q=await cloudCol.orderBy('savedAt','desc').limit(20).get();
+        const docs=q.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));
+        const top=docs.find(x=>{try{return JSON.parse(x.state).app==='geunmuzza-members';}catch(e){return false;}})||docs[0];
+        if(!top)cloudNone=true;
+        else if(S.sample||!S.teams.length){loadMemberRec(top,true);}
+        else cloudOffer=top;
+      }catch(e){}
+    }
+  }catch(e){}
+  drawBanner();
+  if(memOn)renderMem();
+}
+function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우저에 있는 근무표는 그대로)
+  clearTimeout(cloudT);cloudCol=null;cloudCur=null;cloudCurName='';cloudCurAt='';cloudStale=false;cloudOffer=null;cloudNone=false;
+  if(memOn)closeMem();closeCloud();
+  $('#acctBtns').hidden=true;$('#cloudHomeNote').hidden=true;drawBanner();
+}
+(async()=>{ // Claude 안에서 로그인해 열었을 때 저장함을 연결(웹사이트는 끝부분의 로그인 코드가 연결)
+  if(!(window.claude&&typeof window.claude.use==='function'))return;
+  try{
+    const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!u)return;
+    const id=await u.id();if(!id)return;
+    await cloudStart(db.collection('data/users/'+id),'Claude 계정');
+  }catch(e){cloudCol=null;}
+})();
 // 문의 메일: 자동 수집을 줄이려고 화면에서만 조합
 (function(){
   const em=['dlgudals1541','gmail.com'].join('@'),a=$('#mailLink');
@@ -2743,6 +3298,56 @@ okBtn.addEventListener('click',e=>{
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(em).then(done,()=>{const r=document.createRange();r.selectNodeContents(a);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('주소를 선택했어요. Ctrl+C로 복사하세요');});
     else{const r=document.createRange();r.selectNodeContents(a);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('주소를 선택했어요. Ctrl+C로 복사하세요');}
   });
+})();
+// 로그인(카카오·구글): Supabase. config.js 에 SB_URL·SB_KEY 가 있을 때만 켜짐
+(function(){
+  const box=$('#loginBox');if(!box||!window.SB_URL||!window.SB_KEY)return;
+  const T='member_saves';let sb=null,curUid;
+  const toDoc=(id,r)=>({id,exists:!!r,data:()=>r?{name:r.name,savedAt:r.saved_at,state:r.state}:undefined});
+  function col(uid){ // 저장함 코드가 쓰는 모양(doc·orderBy)에 맞춘 Supabase 연결
+    return {
+      orderBy(){return {limit(n){return {async get(){
+        const {data,error}=await sb.from(T).select('id,name,saved_at,state').order('saved_at',{ascending:false}).limit(n);
+        if(error)throw error;return {docs:(data||[]).map(r=>toDoc(r.id,r))};}};}};},
+      doc(id){return {id,
+        async get(){const {data,error}=await sb.from(T).select('id,name,saved_at,state').eq('id',id).maybeSingle();if(error)throw error;return toDoc(id,data);},
+        async set(v){const {error}=await sb.from(T).upsert({user_id:uid,id,name:v.name||'',saved_at:v.savedAt,state:v.state},{onConflict:'user_id,id'});if(error)throw error;},
+        async delete(){const {error}=await sb.from(T).delete().eq('id',id);if(error)throw error;}};}
+    };
+  }
+  const provName=u=>((u.app_metadata||{}).provider==='kakao'?'카카오 계정':'Google 계정');
+  function draw(u){
+    box.hidden=false;
+    if(!u){box.innerHTML='<button type="button" id="loginOpen" aria-expanded="false">🔑 로그인</button>'+
+      '<div class="loginmenu" id="loginMenu" hidden><p>로그인하면 <b>팀원정보</b>를 내 계정에 저장하고, 다른 폰·PC에서도 자동으로 불러와요. 로그인하지 않아도 근무표는 지금처럼 짤 수 있어요.</p>'+
+      '<button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button>'+
+      '<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>';return;}
+    const m=u.user_metadata||{},nm=m.name||m.full_name||m.nickname||m.preferred_username||'';
+    box.innerHTML=`<span class="who">${esc(provName(u))}${nm?` · <b>${esc(nm)}</b>`:''}</span><button type="button" id="logoutBtn">로그아웃</button>`;
+  }
+  async function apply(u){
+    const id=u?u.id:null;draw(u);if(id===curUid)return;curUid=id;
+    if(u)await cloudStart(col(id),provName(u),'geunmuzza-cloud-cur-web:'+id);else cloudStop();
+  }
+  function init(){
+    try{sb=window.supabase.createClient(window.SB_URL,window.SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});}catch(e){return;}
+    sb.auth.onAuthStateChange((ev,session)=>{ // 콜백 안에서 바로 Supabase를 부르면 멈출 수 있어서 한 박자 뒤에 처리
+      setTimeout(()=>{apply(session&&session.user||null);
+        if(ev==='SIGNED_IN'&&/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);},0);
+    });
+  }
+  box.addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b||!sb)return;
+    if(b.id==='loginOpen'){const m=$('#loginMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return;}
+    if(b.dataset.login){b.disabled=true;
+      const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.login,options:{redirectTo:location.origin+location.pathname}});
+      if(error){b.disabled=false;toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요');}return;}
+    if(b.id==='logoutBtn'){await sb.auth.signOut();toast('로그아웃했어요. 이 브라우저에 있는 근무표는 그대로 남아 있어요');}
+  });
+  document.addEventListener('pointerdown',e=>{const m=$('#loginMenu');if(m&&!m.hidden&&!box.contains(e.target))m.hidden=true;});
+  draw(null);
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  sc.onload=init;sc.onerror=()=>{box.hidden=true;};document.head.appendChild(sc);
 })();
 // 작업 파일 저장·열기는 관리자 모드에서만 보임 (비밀번호 해시는 config.js)
 const AKEY='night-roster-admin';
