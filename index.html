@@ -590,7 +590,7 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .acctbtns{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap}
 .loginbox{position:relative;z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .loginbox .who{font-size:13px;color:var(--muted)}.loginbox .who b{color:var(--fg)}
-.loginmenu{position:absolute;right:0;top:calc(100% + 6px);width:min(300px,86vw);display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.loginmenu{position:fixed;z-index:80;top:72px;left:50%;transform:translateX(-50%);width:min(320px,92vw);display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .loginmenu p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
 .loginmenu .lkakao{background:#FEE500;color:#191600;border-color:#FEE500;font-weight:700}
 .loginmenu .lgoogle{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700}
