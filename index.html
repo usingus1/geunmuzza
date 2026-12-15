@@ -108,6 +108,7 @@ button:disabled{opacity:.5;cursor:wait}
 .issues li.more{color:var(--muted)}
 .note{font-size:12.5px;color:var(--muted);margin:0}
 .note b{color:var(--fg);font-weight:600}
+.lvdates{width:140px}.mem .mlvd{width:88px}
 .banner .bnote{flex-basis:100%;order:2;color:var(--muted);font-size:12px}
 .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
@@ -896,7 +897,7 @@ table.mem input.madd{width:220px}
 
   <p class="note"><b>규칙</b> · 근무일수 = 그 달 평일 − 공휴일 · 연월차는 근무 1일로 계산 · 필휴는 휴무일 중 날짜를 지정하는 것(최대 3일) · 연속 근무는 최대 3일(주간 C 근무는 휴무를 사이에 둬도 연속 2번까지), 주간은 ‘C→A→휴무’ 반복을 기본으로 짜고 인원·연월차 때문에 불가피할 때만 벗어남, 각자 고른 선호 근무형태(2일/3일)를 우선 · 연월차·필휴·휴무는 연속 근무를 끊음 · ‘1일 근무’ 체크를 끄면 그 사람은 1일에 근무가 배정되지 않음 · 전월 연속이 3일이면 1일 근무 체크가 자동으로 꺼짐<br>
   <b>주간</b> · 근무 파트: 심야(N만) / 주간(A·C, B는 선택) · 근무 횟수를 따로 정하지 않으면 사람마다 A와 C를 같은 횟수로 맞추고, 주간 근무일이 홀수라 꼭 1번 차이가 날 때는 전월에 A를 더 했으면 C를, C를 더 했으면 A를 하나 더 넣음 · ‘날짜별 인원 설정’ 표에서 N·A·B·C별 당일 최소·최대 인원을 정함(B 근무는 주간 근무자 중 ‘B 근무 넣기’를 고른 사람에게만 배정) · 주간 선호: 이틀 연속 근무 순서(A→C 또는 C→A)와 휴무를 붙일 위치(A 앞·뒤, C 앞·뒤) · N 다음날 A·B는 쉬는 시간이 부족해 배정하지 않고, N 다음날 C는 되도록 피함 · 칠하기의 A·B·C는 그 칸을 해당 근무로 고정<br>
-  <b>사용법</b> · 이름 옆 ‘세부 설정’을 누르면 근무 파트·선호 근무형태·전월 연속·1일 근무·연월차·주간 선호·역할·근무 횟수를 한 창에서 정합니다 · 팀 이름·근무자 이름은 표에서 바로 고치고, 이름 옆 ×로 삭제, ‘+ 근무자 추가’·‘+ 팀(매장) 추가’ 칸에 입력 후 Enter로 추가합니다 · 칠하기 도구를 고르고 칸을 누르거나 끌어서 칠합니다(같은 것을 다시 누르면 지워짐) · ‘사용할 연월차 일수’ 칸에 일수를 넣고 ‘연월차 랜덤 넣기’를 누르면 그 일수만큼 무작위 날짜에 넣고 근무를 다시 배정합니다(빗금 칸, 다시 누르면 새로 뽑음) · 날짜 머리글을 누르면 공휴일을 켜고 끕니다 · 최소 인원 칸의 숫자를 날짜별로 바꿀 수 있습니다 · 입력 내용은 이 브라우저에 자동 보관됩니다</p>
+  <b>사용법</b> · 이름 옆 ‘세부 설정’을 누르면 근무 파트·선호 근무형태·전월 연속·1일 근무·연월차·주간 선호·역할·근무 횟수를 한 창에서 정합니다 · 팀 이름·근무자 이름은 표에서 바로 고치고, 이름 옆 ×로 삭제, ‘+ 근무자 추가’·‘+ 팀(매장) 추가’ 칸에 입력 후 Enter로 추가합니다 · 칠하기 도구를 고르고 칸을 누르거나 끌어서 칠합니다(같은 것을 다시 누르면 지워짐) · ‘사용할 연월차 일수’ 칸에 일수를 넣고 ‘연월차 랜덤 넣기’를 누르면 날짜를 정하지 않은 일수만큼 무작위 날짜에 넣고 근무를 다시 배정합니다(빗금 칸, 다시 누르면 새로 뽑음) · 날짜 머리글을 누르면 공휴일을 켜고 끕니다 · 최소 인원 칸의 숫자를 날짜별로 바꿀 수 있습니다 · 입력 내용은 이 브라우저에 자동 보관됩니다</p>
 
   <a class="promo" href="https://usingus1.github.io/jarotrip/" target="_blank" rel="noopener">
     <span class="promo-tag">만든 사람의 다른 서비스</span>
@@ -1208,6 +1209,20 @@ function placeLeave(){
     cand.slice(0,k).forEach(d=>{cells[d]='y';});
   }
   return short;
+}
+const leaveDates=(md,p)=>md.cells[p.id].map((x,i)=>x==='Y'?i+1:0).filter(Boolean); // 날짜를 직접 정한 연월차
+function setLeaveDates(p,txt){ // "3, 15" → 이번 달 연월차 날짜 고정. 일수보다 적으면 나머지는 실행 때 랜덤
+  const md=M(),D=md.cells[p.id].length,nums=[...new Set((String(txt).match(/\d+/g)||[]).map(Number))];
+  const bad=nums.filter(n=>n<1||n>D),ok=nums.filter(n=>n>=1&&n<=D).sort((a,b)=>a-b);
+  md.cells[p.id]=md.cells[p.id].map(x=>(x==='Y'||x==='y')?'':x);
+  ok.forEach(n=>{md.cells[p.id][n-1]='Y';});
+  if(md.leave[p.id]!=null&&md.leave[p.id]<ok.length)md.leave[p.id]=ok.length;
+  cleanRoles(md);setRanP(p);
+  const lv=md.leave[p.id],rest=lv!=null?lv-ok.length:0;
+  let msg=ok.length?`${p.name}: ${S.month}월 연월차 ${ok.join(', ')}일로 정했어요`:`${p.name}: 정한 연월차 날짜를 지웠어요`;
+  if(rest>0)msg+=` · 나머지 ${rest}일은 근무표 만들기 실행 때 랜덤으로 넣어요`;
+  if(bad.length)msg+=` · ${bad.join(', ')}일은 이 달에 없는 날짜라 뺐어요`;
+  return msg;
 }
 
 /* ---------- 역할 ---------- */
@@ -1945,7 +1960,9 @@ function drawDet(){
     (prevAutoOf(p)!=null?`<section><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${segEq('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),String(pv),'disabled')}<p class="note">저장된 ${prevYM()[1]}월 근무표에서 자동으로 넣었어요. 전월 근무표를 고치면 같이 바뀌어요.</p><p class="note pvex"><b>예시</b> · 지난달 29·30·31일에 이어서 근무했다면 <b>3일</b>, 30·31일만 근무했다면 <b>2일</b>, 31일에 쉬었다면 <b>0일</b>이에요. 연속 근무는 최대 3일이라, 3일이면 이번 달 1일에 근무할 때 4일 연속이 돼서 ‘1일 근무’가 자동으로 ‘불가’가 돼요.</p></section>`:
     `<section><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${segEq('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),String(pv))}<p class="note">저장된 전월 근무표가 없어서 직접 넣어요.</p><p class="note pvex"><b>예시</b> · 지난달 29·30·31일에 이어서 근무했다면 <b>3일</b>, 30·31일만 근무했다면 <b>2일</b>, 31일에 쉬었다면 <b>0일</b>이에요. 연속 근무는 최대 3일이라, 3일이면 이번 달 1일에 근무할 때 4일 연속이 돼서 ‘1일 근무’가 자동으로 ‘불가’가 돼요.</p></section>`)+
     `<section><h4>1일 근무</h4>${segEq('data-dd1',[['yes','가능'],['no','불가']],d1?'yes':'no')}${pv>=3?'<p class="note">전월 연속이 3일이라 1일에 근무하면 4일 연속이 돼요</p>':''}</section>`+
-    `<section><h4>사용할 연월차 일수</h4><label class="inl"><input type="number" id="detLeave" min="0" max="${c.workdays}" value="${lv==null?'':lv}" placeholder="-">일</label><p class="note">근무표 만들기 실행 때 이 일수만큼 연월차를 넣어요. 비우면 직접 칠한 칸만 써요.</p></section>`+
+    `<section><h4>사용할 연월차 일수</h4><label class="inl"><input type="number" id="detLeave" min="0" max="${c.workdays}" value="${lv==null?'':lv}" placeholder="-">일</label>`+
+      `<div class="drow2"><span>연월차 날짜 <small>쉼표로 여러 날</small></span><input type="text" id="detLeaveDates" class="lvdates" inputmode="numeric" value="${leaveDates(md,p).join(', ')}" placeholder="예: 3, 15" aria-label="${esc(p.name)} ${S.month}월 연월차 날짜"></div>`+
+      `<p class="note">날짜를 넣으면 그날에 연월차를 고정해요. 날짜를 비우거나 일수보다 적게 넣으면, 남은 일수는 근무표 만들기 실행 때 <b>랜덤 날짜</b>에 넣어요. 일수를 비우면 정한 날짜(직접 칠한 칸)만 써요.</p></section>`+
     leaveSecHTML(p,md)+
     (day?`<section><h4>주간 선호 근무형태</h4>`+
       `<div class="drow2"><span>이틀 연속 근무 순서</span>${segEq('data-do',[['CA','C → A'],['AC','A → C']],dayOrderOf(p))}</div>`+
@@ -2018,6 +2035,7 @@ function detChangeOne(el,p,md,c){ // 세부 설정 숫자 칸 하나를 한 사�
   const n=parseInt(el.value,10),blank=el.value.trim()===''||isNaN(n);let msg='';
   if(el.id==='detHire'){if(parseYMD(el.value))p.hire=el.value;else delete p.hire;return '';}
   if(el.id==='detLeaveOwn'||el.id==='detLeaveUsed'){const f=parseFloat(el.value),k=el.id==='detLeaveOwn'?'leaveOwn':'leaveUsed';if(el.value.trim()===''||isNaN(f))delete p[k];else p[k]=Math.max(0,Math.min(60,Math.round(f*2)/2));return '';}
+  if(el.id==='detLeaveDates')return setLeaveDates(p,el.value);
   if(el.id==='detLeave'){if(blank)delete md.leave[p.id];else md.leave[p.id]=Math.max(0,Math.min(c.workdays,n));return '';}
   if(el.id==='bMaxIn'){if(blank)delete p.bMax;else p.bMax=Math.max(0,Math.min(31,n));return '';}
   if(el.id!=='cntA'&&el.id!=='cntC'&&el.dataset.wd==null)return undefined;
@@ -3088,7 +3106,7 @@ function renderMem(){
   teams.forEach(t=>{
     const mem=S.people.filter(p=>p.team===t.id);
     h+=`<section class="panel memteam"><div class="memth"><label class="mtnl" title="눌러서 팀 이름 고치기"><input class="mtname" data-mtname="${t.id}" value="${esc(t.name)}" aria-label="팀 이름" maxlength="20"><i>✎</i></label><div class="seg mtpart">${['night','day'].map(k=>`<button type="button" data-mtp="${k}" data-tid="${t.id}" aria-pressed="${teamPart(t)===k}">${PART_TXT[k]}</button>`).join('')}</div><small>${mem.length}명</small><button type="button" class="sm2" data-mtbulk="${t.id}"${mem.length?'':' disabled'}>근무 횟수·세부 설정 일괄 적용</button><button type="button" class="sm2 primary" data-mgoteam="${t.id}">이 팀 근무표 짜기 →</button><button type="button" class="danger sm2" data-mtdel="${t.id}">팀 삭제</button></div><div class="memscroll"><table class="mem"><thead><tr>`+
-      `<th>No</th><th>이름</th><th>입사일</th><th>자동 계산<small>연차+월차</small></th><th>보유 연차<small>직접 고치기</small></th><th>사용</th><th>잔여 연차</th><th>${S.month}월 연월차<small>쓸 일수</small></th><th>${S.month}월 필휴일<small>한 칸에 날짜 하나</small></th><th>1일 근무<small>이번 달 1일</small></th><th></th></tr></thead><tbody>`;
+      `<th>No</th><th>이름</th><th>입사일</th><th>자동 계산<small>연차+월차</small></th><th>보유 연차<small>직접 고치기</small></th><th>사용</th><th>잔여 연차</th><th>${S.month}월 연월차<small>쓸 일수</small></th><th>연월차 날짜<small>비우면 랜덤</small></th><th>${S.month}월 필휴일<small>한 칸에 날짜 하나</small></th><th>1일 근무<small>이번 달 1일</small></th><th></th></tr></thead><tbody>`;
     mem.forEach((p,i)=>{
       const lc=leaveCalc(p),auto=lc?Math.round((lc.y+lc.w)*10)/10:null,have=leaveHave(p),used=+(p.leaveUsed||0),pa=prevAutoOf(p),lv=md.leave[p.id];
       const left=have!=null?Math.round((have-used)*10)/10:null,over=left!=null&&leaveDays(md,p)>left;
@@ -3101,11 +3119,12 @@ function renderMem(){
         `<td><input class="mn" type="number" data-mf="used" min="0" max="60" step="0.5" value="${p.leaveUsed!=null?p.leaveUsed:''}" placeholder="0" aria-label="${esc(p.name)} 사용한 연차"></td>`+
         `<td class="left">${have!=null?`<input class="mn" type="number" data-mf="left" min="0" max="60" step="0.5" value="${fmtD(have-used)}" aria-label="${esc(p.name)} 잔여 연차">`:`<input class="mn" type="number" data-mf="left" min="0" max="60" step="0.5" placeholder="-" aria-label="${esc(p.name)} 잔여 연차">`}</td>`+
         `<td><input class="mn${over?' over':''}" type="number" data-mf="leave" min="0" max="${c.workdays}" value="${lv!=null?lv:''}" placeholder="${lv==null&&leaveDays(md,p)?leaveDays(md,p):'-'}" aria-label="${esc(p.name)} ${S.month}월 연월차 일수"${over?` title="잔여 연차 ${fmtD(left)}일보다 많아요"`:''}>${over?`<span class="overtx">잔여 ${fmtD(left)}일 초과</span>`:''}</td>`+
+        `<td><input class="mlvd" type="text" inputmode="numeric" data-mf="lvd" value="${leaveDates(md,p).join(', ')}" placeholder="랜덤" aria-label="${esc(p.name)} ${S.month}월 연월차 날짜 (쉼표로 여러 날)"></td>`+
         `<td><div class="pilbox">${pv.map((d,j)=>`<input class="mn mpd" type="number" inputmode="numeric" data-mf="pd" data-i="${j}" min="1" max="${c.D}" value="${d}" placeholder="-" aria-label="${esc(p.name)} ${S.month}월 필휴일 ${j+1}">`).join('')}${pn<3?`<button type="button" class="sm2 pladd" data-mpadd="${p.id}" title="필휴 칸 추가(최대 3칸)" aria-label="${esc(p.name)} 필휴 칸 추가">+</button>`:''}</div></td>`+
         (()=>{const pvn=+(md.prev[p.id]||0),ok=md.d1[p.id]!==false;return `<td class="d1c"><div class="seg">${[['yes','가능'],['no','불가']].map(([k,t])=>`<button type="button" data-md1="${k}" data-pid="${p.id}" aria-pressed="${(k==='yes')===ok}">${t}</button>`).join('')}</div><span class="pvsrc">전월 연속 ${pvn}일${pa!=null?` (${pm}월 근무표)`:''}</span>${ok&&pvn>=3?'<span class="overtx">1일에 근무하면 4일 연속</span>':''}</td>`;})()+
         `<td><button type="button" class="sm2" data-det="${p.id}">세부 설정 ›</button> <button type="button" class="danger sm2" data-mdel="${p.id}" aria-label="${esc(p.name)} 삭제">삭제</button></td></tr>`;
     });
-    h+=`<tr class="maddrow"><td></td><td class="l" colspan="10"><input class="madd" data-madd="${t.id}" placeholder="+ 근무자 추가 (이름 입력 후 Enter, 쉼표로 여러 명)"></td></tr></tbody></table></div></section>`;
+    h+=`<tr class="maddrow"><td></td><td class="l" colspan="11"><input class="madd" data-madd="${t.id}" placeholder="+ 근무자 추가 (이름 입력 후 Enter, 쉼표로 여러 명)"></td></tr></tbody></table></div></section>`;
   });
   if(!teams.length)h='<section class="panel"><p class="note">아직 팀이 없어요. 아래에서 팀을 추가해 주세요.</p></section>';
   h+=`<section class="panel memaddteam"><b>+ 팀 추가</b><input id="memTeamName" maxlength="20" placeholder="팀 이름 (예: ${esc(nextTeamName())})" aria-label="새 팀 이름">`+
@@ -3211,6 +3230,7 @@ $('#memView').addEventListener('change',e=>{
   }
   else if(f==='leave'){const md=M(),c=cal();if(blank)delete md.leave[p.id];else md.leave[p.id]=Math.max(0,Math.min(c.workdays,Math.round(num)));setRanP(p);}
   else if(f==='pil'){msg=setPil(p,v);}
+  else if(f==='lvd'){msg=setLeaveDates(p,v);}
   else if(f==='pd'){const vals=[...tr.querySelectorAll('[data-mf="pd"]')].map(x=>x.value.trim()).filter(Boolean);memPilN[p.id]=Math.max(memPilN[p.id]||0,tr.querySelectorAll('[data-mf="pd"]').length);msg=setPil(p,vals.join(' '));}
   else return;
   all();if(msg)toast(msg);
