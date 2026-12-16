@@ -1390,10 +1390,10 @@ function solve(){
   });
   const tmins=S.teams.map(t=>Array.from({length:D},(_,d)=>totMin(md,t,d)));
   let cntNew=null; // 신입 인원(팀·근무형태·날짜별)
-  const NEWB=2500; // 신입만 근무하는 칸: 사실상 금지
-  const NEWB2=350; // 신입 2명 이상이 같은 근무: 최소 인원을 못 채우는 것보다는 덜 나쁘게, 근무 형태 선호보다는 훨씬 나쁘게
+  const NEWB=6000; // 신입만 근무하는 칸: 사실상 금지(최소 인원 부족 2000보다 훨씬 무겁게)
+  const NEWB2=900; // 신입 2명 이상이 같은 근무: 최소 인원(2000)을 못 채우는 것보다는 덜 나쁘게, 근무 형태 선호(C→A→휴무 등, 한 번에 수백)보다는 확실히 나쁘게
   // 신입이 있는 팀은 최소 인원 부족을 더 무겁게: 최소 인원(N·A·B·C·총 인원) > 신입 겹침 > 근무 형태 선호 순서가 확실히 지켜지게
-  const minW=S.teams.map((_,i)=>persons.some(o=>o.t===i&&o.nw)?1500:400);
+  const minW=S.teams.map((_,i)=>persons.some(o=>o.t===i&&o.nw)?2000:400);
   const dayCost=(i,d,cnt)=>{let v=0,all=0;const mw=minW[i];for(let s=0;s<4;s++){const n=cnt[i][s][d];all+=n;if(cntNew){const nn=cntNew[i][s][d];if(nn>0&&nn===n)v+=NEWB*nn;if(nn>1)v+=NEWB2*(nn-1);}v+=mw*Math.max(0,mins[i][s][d]-n)+400*Math.max(0,n-maxs[i][s][d])+3*(n-target[i][s][d])*(n-target[i][s][d]);}return v+mw*Math.max(0,tmins[i][d]-all);};
   function pcost(o){
     const w=o.w,L=o.pref,dayPart=o.allowed.some(s=>s>0),pat=dayPart&&!o.allowed.includes(0)&&L===2;let cst=0,run=o.prev,inM=0,off=0,first=-1,last=-1,cr=o.prevC;
@@ -1468,52 +1468,131 @@ function solve(){
   const movable=persons.filter(o=>o.free.length&&((o.need>0&&o.need<o.free.length)||o.allowed.length>1));
   const byTeam=S.teams.map((_,i)=>persons.filter(o=>o.t===i));
   let best=null,bestCost=Infinity;
-  for(let r=0;r<3;r++){
-    byTeam.forEach(ms=>{const sh=shuffle(ms.slice()),off0=(Math.random()*3)|0;sh.forEach((o,i)=>{o.ph=(i+off0)%(o.pref+1);});}); // 팀 안에서 근무 주기의 시작일을 고르게 나눔(그날그날 C·A 인원이 고르게)
-    persons.forEach(init);
-    const cnt=Array.from({length:T},()=>SH.map(()=>new Int16Array(D)));
-    persons.forEach(o=>{for(let d=0;d<D;d++)if(o.w[d]>=0)cnt[o.t][o.w[d]][d]++;});
+  let cnt,dc,pc,total;
+  const movSet=new Set(movable);
+  const liveT=byTeam.map(ms=>ms.some(o=>movSet.has(o))); // 이번에 짜는 파트의 팀만(다른 파트 팀은 손댈 사람이 없음)
+  const acc=(delta,temp)=>delta<=0||Math.random()<Math.exp(-delta/temp);
+  function setup(){ // 지금 배치(o.w)에서 인원 수·비용을 처음부터 다시 계산
+    cnt=Array.from({length:T},()=>SH.map(()=>new Int16Array(D)));
     cntNew=Array.from({length:T},()=>SH.map(()=>new Int16Array(D)));
-    persons.forEach(o=>{if(o.nw)for(let d=0;d<D;d++)if(o.w[d]>=0)cntNew[o.t][o.w[d]][d]++;});
-    const dc=Array.from({length:T},(_,i)=>Array.from({length:D},(_,d)=>dayCost(i,d,cnt)));
-    const pc=persons.map(pcost);
-    let total=pc.reduce((a,b)=>a+b,0);dc.forEach(r2=>r2.forEach(v=>{total+=v;}));
-    const iters=movable.length?18000*movable.length+50000:0,T0=40,T1=0.2;
+    persons.forEach(o=>{for(let d=0;d<D;d++)if(o.w[d]>=0){cnt[o.t][o.w[d]][d]++;if(o.nw)cntNew[o.t][o.w[d]][d]++;}o.wf=o.free.filter(d=>o.w[d]>=0);o.of=o.free.filter(d=>o.w[d]<0);});
+    dc=Array.from({length:T},(_,i)=>Array.from({length:D},(_,d)=>dayCost(i,d,cnt)));
+    pc=persons.map(pcost);
+    total=pc.reduce((a,b)=>a+b,0);dc.forEach(r2=>r2.forEach(v=>{total+=v;}));
+  }
+  // 바꾸기 한 번을 적용하고 비용 변화(delta)와 되돌리기(undo)를 돌려줌. 두 번을 묶어서 한꺼번에 판단할 수 있게
+  function doSwap(o,ia,ib,sb){ // 근무일 a를 쉬고 휴무일 b에 sb 근무
+    const i=o.t,w=o.w,a=o.wf[ia],b=o.of[ib],sa=w[a],op=pc[o.k],oa=dc[i][a],ob=dc[i][b];
+    cnt[i][sa][a]--;cnt[i][sb][b]++;w[a]=-1;w[b]=sb;if(o.nw){cntNew[i][sa][a]--;cntNew[i][sb][b]++;}
+    const na=dayCost(i,a,cnt);dc[i][a]=na;const nb=dayCost(i,b,cnt);dc[i][b]=nb;const np=pcost(o);pc[o.k]=np;
+    const delta=np-op+(na-oa)+(nb-ob);o.wf[ia]=b;o.of[ib]=a;total+=delta;
+    return {delta,undo(){cnt[i][sa][a]++;cnt[i][sb][b]--;w[a]=sa;w[b]=-1;if(o.nw){cntNew[i][sa][a]++;cntNew[i][sb][b]--;}pc[o.k]=op;dc[i][b]=ob;dc[i][a]=oa;o.wf[ia]=a;o.of[ib]=b;total-=delta;}};
+  }
+  function doShift(o,a,sb){ // 같은 날 근무 형태만 바꿈
+    const i=o.t,w=o.w,sa=w[a],op=pc[o.k],oa=dc[i][a];
+    cnt[i][sa][a]--;cnt[i][sb][a]++;w[a]=sb;if(o.nw){cntNew[i][sa][a]--;cntNew[i][sb][a]++;}
+    const na=dayCost(i,a,cnt);dc[i][a]=na;const np=pcost(o);pc[o.k]=np;const delta=np-op+(na-oa);total+=delta;
+    return {delta,undo(){cnt[i][sa][a]++;cnt[i][sb][a]--;w[a]=sa;if(o.nw){cntNew[i][sa][a]++;cntNew[i][sb][a]--;}pc[o.k]=op;dc[i][a]=oa;total-=delta;}};
+  }
+  const tryOne=(r,temp)=>{if(!acc(r.delta,temp))r.undo();};
+  const trySwap=(o,ia,ib,sb,temp)=>tryOne(doSwap(o,ia,ib,sb),temp);
+  const tryShift=(o,a,sb,temp)=>tryOne(doShift(o,a,sb),temp);
+  function tryMate(o,a,q,temp){ // 같은 날 같은 팀 두 사람의 근무 형태 맞바꾸기(인원 수는 그대로)
+    const i=o.t,w=o.w,sa=w[a];
+    if(q===o||q.fixed[a]||q.w[a]<0||q.w[a]===sa||!o.allowed.includes(q.w[a])||!q.allowed.includes(sa))return;
+    const sb=q.w[a];w[a]=sb;q.w[a]=sa;
+    const nwd=o.nw!==q.nw;if(nwd){const nx=cntNew[i];if(o.nw){nx[sa][a]--;nx[sb][a]++;}else{nx[sb][a]--;nx[sa][a]++;}}
+    const na=nwd?dayCost(i,a,cnt):dc[i][a];
+    const np=pcost(o),nq=pcost(q),delta=np-pc[o.k]+nq-pc[q.k]+na-dc[i][a];
+    if(acc(delta,temp)){pc[o.k]=np;pc[q.k]=nq;dc[i][a]=na;total+=delta;return;}
+    w[a]=sa;q.w[a]=sb;if(nwd){const nx=cntNew[i];if(o.nw){nx[sa][a]++;nx[sb][a]--;}else{nx[sb][a]++;nx[sa][a]--;}}
+  }
+  function shortList(){ // 최소 인원이 모자란 (팀, 근무 형태, 날짜). 근무 형태 -1 = 총 인원
+    const L=[];for(let i=0;i<T;i++){if(!liveT[i])continue;for(let d=0;d<D;d++){let all=0;for(let s=0;s<4;s++){const n=cnt[i][s][d];all+=n;if(n<mins[i][s][d])L.push([i,s,d]);}if(all<tmins[i][d])L.push([i,-1,d]);}}return L;
+  }
+  const pick=a=>a[(Math.random()*a.length)|0];
+  const spareIdx=o=>{ // 그 사람 근무일 중 빠져도 최소 인원이 유지되는 날(있으면 그중에서, 없으면 아무 날)
+    const i=o.t,ok=[];o.wf.forEach((a,k)=>{const sa=o.w[a];let all=0;for(let x=0;x<4;x++)all+=cnt[i][x][a];if(cnt[i][sa][a]>mins[i][sa][a]&&all>tmins[i][a])ok.push(k);});
+    return ok.length?pick(ok):(Math.random()*o.wf.length)|0;};
+  // 그날 쉬는 사람 r을 불러와 d에 sb 근무(대신 r의 다른 근무일 하나를 쉼)
+  const callIn=(i,d,sb,not)=>{const rs=byTeam[i].filter(r=>r!==not&&movSet.has(r)&&r.w[d]<0&&r.wf.length&&r.allowed.includes(sb)&&r.of.includes(d));if(!rs.length)return null;const r=pick(rs);return doSwap(r,spareIdx(r),r.of.indexOf(d),sb);};
+  // B 최대 일수를 넘게 되면, 그 사람의 다른 B 근무 하나(꼭 필요하지 않은 날 우선)를 다른 근무로 바꿔 자리를 만듦
+  const freeB=(o,keep)=>{if(o.bMax<0)return null;let nB=0;for(let d=0;d<D;d++)if(o.w[d]===2)nB++;if(nB<=o.bMax)return null;
+    const alt=o.allowed.filter(x=>x!==2);if(!alt.length)return null;
+    const ds=o.wf.filter(e=>e!==keep&&o.w[e]===2);if(!ds.length)return null;
+    const loose=ds.filter(e=>cnt[o.t][2][e]>mins[o.t][2][e]);return doShift(o,pick(loose.length?loose:ds),pick(alt));};
+  function targeted(temp){ // 모자란 칸을 골라 그 칸을 채우는 쪽으로 직접 시도(한 사람씩 바꿔서는 못 가는 길은 두 사람을 묶어서 한 번에)
+    const L=shortList();if(!L.length)return false;
+    const [i,s0,d]=pick(L);
+    const cands=byTeam[i].filter(o=>movSet.has(o)&&!o.fixed[d]&&o.free.includes(d)&&(s0<0||o.allowed.includes(s0)));
+    if(!cands.length)return true;
+    const o=pick(cands),s=s0<0?rndOf(o.allowed):s0;
+    if(o.w[d]<0){ // 쉬는 사람을 불러옴
+      const ib=o.of.indexOf(d);if(ib<0||!o.wf.length)return true;
+      const ia=spareIdx(o),a=o.wf[ia],sa=o.w[a];
+      const r1=doSwap(o,ia,ib,s),r3=s===2?freeB(o,d):null;
+      // 그 사람이 빠진 날(a)에 구멍이 나면 그날 쉬던 다른 사람으로 메워 봄
+      let r2=null;if(Math.random()<0.6&&cnt[i][sa][a]<mins[i][sa][a])r2=callIn(i,a,sa,o);
+      const delta=r1.delta+(r2?r2.delta:0)+(r3?r3.delta:0);if(!acc(delta,temp)){if(r2)r2.undo();if(r3)r3.undo();r1.undo();}
+    }else if(s0>=0&&o.w[d]!==s0){ // 그날 다른 근무를 하는 사람을 s0으로 옮기고, 비게 된 근무는 쉬던 사람으로 메움
+      const sa=o.w[d];const r1=doShift(o,d,s0),r3=s0===2?freeB(o,d):null;
+      const r2=Math.random()<0.8?callIn(i,d,sa,o):null;
+      const delta=r1.delta+(r2?r2.delta:0)+(r3?r3.delta:0);if(!acc(delta,temp)){if(r2)r2.undo();if(r3)r3.undo();r1.undo();}
+    }
+    return true;
+  }
+  function probDays(){ // 손볼 날: 최소 인원 부족, 신입 혼자·신입 겹침이 있는 (팀, 날짜)
+    const L=[];for(let i=0;i<T;i++){if(!liveT[i])continue;for(let d=0;d<D;d++){let bad=false,all=0;
+      for(let s=0;s<4;s++){const n=cnt[i][s][d],nn=cntNew[i][s][d];all+=n;if(n<mins[i][s][d]||nn>1||(nn>0&&nn===n)){bad=true;break;}}
+      if(bad||all<tmins[i][d])L.push([i,d]);}}return L;
+  }
+  function dayKick(temp){ // 문제 있는 날 하나를 골라 그날 근무자 2~3명을 한꺼번에 바꿔 봄(근무 형태 바꾸기·다른 날과 맞바꾸기)
+    const L=probDays();if(!L.length)return false;
+    const [i,d]=pick(L),ms=byTeam[i].filter(o=>movSet.has(o)&&!o.fixed[d]&&o.free.includes(d));if(!ms.length)return true;
+    const n=2+(Math.random()<0.4?1:0),done=[];let delta=0;
+    for(let k=0;k<n;k++){
+      const o=pick(ms),w=o.w;let r=null;
+      if(w[d]>=0){
+        const alt=o.allowed.filter(x=>x!==w[d]);
+        if(alt.length&&Math.random()<0.5)r=doShift(o,d,pick(alt));
+        else if(o.of.length)r=doSwap(o,o.wf.indexOf(d),(Math.random()*o.of.length)|0,w[d]); // 그날 쉬고 다른 날 근무
+      }else if(o.wf.length){const ib=o.of.indexOf(d);if(ib>=0)r=doSwap(o,spareIdx(o),ib,pick(o.allowed));} // 그날 불러옴
+      if(r){done.push(r);delta+=r.delta;}
+    }
+    if(!acc(delta,temp))for(let k=done.length-1;k>=0;k--)done[k].undo();
+    return true;
+  }
+  function anneal(iters,T0,T1,tp){
     for(let it=0;it<iters;it++){
+      const temp=T0*Math.pow(T1/T0,it/iters);
+      if(tp&&Math.random()<tp&&(Math.random()<0.5?targeted(temp):dayKick(temp)))continue;
       const o=movable[(Math.random()*movable.length)|0],i=o.t,w=o.w;
       const canSwap=o.wf.length&&o.of.length,canShift=o.allowed.length>1&&o.wf.length;
       if(!canSwap&&!canShift)continue;
-      const temp=T0*Math.pow(T1/T0,it/iters);
-      if(canShift&&Math.random()<0.35){ // 같은 날 같은 팀 두 사람의 근무 형태 맞바꾸기(인원 수는 그대로)
-        const a=o.wf[(Math.random()*o.wf.length)|0],sa=w[a],mates=byTeam[i];
-        const q=mates[(Math.random()*mates.length)|0];
-        if(q!==o&&!q.fixed[a]&&q.w[a]>=0&&q.w[a]!==sa&&o.allowed.includes(q.w[a])&&q.allowed.includes(sa)){
-          const sb=q.w[a];w[a]=sb;q.w[a]=sa;
-          const nwd=o.nw!==q.nw;if(nwd){const nx=cntNew[i];if(o.nw){nx[sa][a]--;nx[sb][a]++;}else{nx[sb][a]--;nx[sa][a]++;}}
-          const na=nwd?dayCost(i,a,cnt):dc[i][a];
-          const np=pcost(o),nq=pcost(q),delta=np-pc[o.k]+nq-pc[q.k]+na-dc[i][a];
-          if(delta<=0||Math.random()<Math.exp(-delta/temp)){pc[o.k]=np;pc[q.k]=nq;dc[i][a]=na;total+=delta;}
-          else{w[a]=sa;q.w[a]=sb;if(nwd){const nx=cntNew[i];if(o.nw){nx[sa][a]++;nx[sb][a]--;}else{nx[sb][a]++;nx[sa][a]--;}}}
-        }
-        continue;
-      }
+      if(canShift&&Math.random()<0.35){const mates=byTeam[i];tryMate(o,o.wf[(Math.random()*o.wf.length)|0],mates[(Math.random()*mates.length)|0],temp);continue;}
       if(canSwap&&(!canShift||Math.random()<0.6)){
-        const ia=(Math.random()*o.wf.length)|0,ib=(Math.random()*o.of.length)|0,a=o.wf[ia],b=o.of[ib],sa=w[a];
-        const sb=Math.random()<0.6?sa:rndOf(o.allowed);
-        cnt[i][sa][a]--;cnt[i][sb][b]++;w[a]=-1;w[b]=sb;if(o.nw){cntNew[i][sa][a]--;cntNew[i][sb][b]++;}
-        const na=dayCost(i,a,cnt),nb=dayCost(i,b,cnt),np=pcost(o);
-        const delta=np-pc[o.k]+na-dc[i][a]+nb-dc[i][b];
-        if(delta<=0||Math.random()<Math.exp(-delta/temp)){pc[o.k]=np;dc[i][a]=na;dc[i][b]=nb;o.wf[ia]=b;o.of[ib]=a;total+=delta;}
-        else{cnt[i][sa][a]++;cnt[i][sb][b]--;w[a]=sa;w[b]=-1;if(o.nw){cntNew[i][sa][a]++;cntNew[i][sb][b]--;}}
+        const ia=(Math.random()*o.wf.length)|0,ib=(Math.random()*o.of.length)|0,sa=w[o.wf[ia]];
+        trySwap(o,ia,ib,Math.random()<0.6?sa:rndOf(o.allowed),temp);
       }else{
         const a=o.wf[(Math.random()*o.wf.length)|0],sa=w[a];let sb=rndOf(o.allowed);if(sb===sa)sb=o.allowed[(o.allowed.indexOf(sa)+1)%o.allowed.length];
-        cnt[i][sa][a]--;cnt[i][sb][a]++;w[a]=sb;if(o.nw){cntNew[i][sa][a]--;cntNew[i][sb][a]++;}
-        const na=dayCost(i,a,cnt),np=pcost(o),delta=np-pc[o.k]+na-dc[i][a];
-        if(delta<=0||Math.random()<Math.exp(-delta/temp)){pc[o.k]=np;dc[i][a]=na;total+=delta;}
-        else{cnt[i][sa][a]++;cnt[i][sb][a]--;w[a]=sa;if(o.nw){cntNew[i][sa][a]++;cntNew[i][sb][a]--;}}
+        tryShift(o,a,sb,temp);
       }
     }
+  }
+  const iters=movable.length?18000*movable.length+50000:0;
+  for(let r=0;r<4;r++){ // 처음부터 4번 짜 보고 가장 좋은 것을 고름
+    byTeam.forEach(ms=>{const sh=shuffle(ms.slice()),off0=(Math.random()*3)|0;sh.forEach((o,i)=>{o.ph=(i+off0)%(o.pref+1);});}); // 팀 안에서 근무 주기의 시작일을 고르게 나눔(그날그날 C·A 인원이 고르게)
+    persons.forEach(init);setup();
+    anneal(iters,40,0.2,0.05);
     if(total<bestCost){bestCost=total;best=persons.map(o=>o.w.slice());}
+  }
+  if(best&&iters){ // 마무리: 가장 좋은 근무표에서 다시 출발해, 모자란 최소 인원 칸을 집중해서 메움
+    for(let r=0;r<6;r++){
+      persons.forEach((o,k)=>{o.w.set(best[k]);});setup();
+      if(r>=3&&!shortList().length)break; // 모자란 칸이 없으면 3번으로 끝, 남아 있으면 최대 6번까지 더 메워 봄
+      anneal(iters>>1,25,0.1,0.3);
+      if(total<bestCost){bestCost=total;best=persons.map(o=>o.w.slice());}
+    }
   }
   cntNew=null;
   persons.forEach((o,k)=>{const cells=md.cells[o.p.id];for(const d of o.free)cells[d]=best[k][d]>=0?SH[best[k][d]].toLowerCase():'';});
