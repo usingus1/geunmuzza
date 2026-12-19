@@ -22,10 +22,10 @@ Supabase 대시보드 > **Edge Functions** > **Deploy a new function** > **Via E
 
 | 함수 이름 | 붙여 넣을 파일 | Verify JWT(JWT 확인) |
 |---|---|---|
-| `receipt-submit` | `supabase/functions/receipt-submit/index.ts` | **켬** (기본값) |
+| `receipt-submit` | `supabase/functions/receipt-submit/index.ts` | **끔** (함수 안에서 로그인을 직접 확인) |
 | `receipt-result` | `supabase/functions/receipt-result/index.ts` | **끔** (함수 설정에서 끄기) |
 
-`receipt-result`는 Claude 작업이 결과를 보내는 곳이에요. 로그인 대신 작업마다 한 번만 쓰는 비밀 토큰으로 확인해요.
+두 함수 모두 Supabase의 JWT 확인을 꺼요. Supabase의 새 키 방식에서는 이 확인이 정상 로그인도 거절할 수 있어서예요. 대신 `receipt-submit`은 함수 안에서 로그인을 직접 확인하고, `receipt-result`는 작업마다 한 번만 쓰는 비밀 토큰으로 확인해요.
 
 ### 3. Claude 예약 작업에 API 트리거 달기
 1. 관리자 계정으로 https://claude.ai/code/routines 를 여세요.
