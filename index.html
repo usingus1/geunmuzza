@@ -3593,7 +3593,7 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
   function col(uid){ // 저장함 코드가 쓰는 모양(doc·orderBy)에 맞춘 Supabase 연결
     return {
       orderBy(){return {limit(n){return {async get(){
-        const {data,error}=await sb.from(T).select('id,name,saved_at,state').order('saved_at',{ascending:false}).limit(n);
+        const {data,error}=await sb.from(T).select('id,name,saved_at,state').neq('id','brand-sales-names').order('saved_at',{ascending:false}).limit(n);
         if(error)throw error;return {docs:(data||[]).map(r=>toDoc(r.id,r))};}};}};},
       doc(id){return {id,
         async get(){const {data,error}=await sb.from(T).select('id,name,saved_at,state').eq('id',id).maybeSingle();if(error)throw error;return toDoc(id,data);},
@@ -3633,7 +3633,9 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
     box.innerHTML=`<span class="who">${esc(provName(u))}${nm?` · <b>${esc(nm)}</b>`:''}</span><button type="button" id="logoutBtn">로그아웃</button>`;
   }
   async function apply(u){
-    const id=u?u.id:null;draw(u);const hb=$('#homeBrand');if(hb)hb.hidden=!u; // 브랜드 매출계산은 로그인한 사람에게만if(id===curUid)return;curUid=id;
+    const id=u?u.id:null;draw(u);
+    const hb=$('#homeBrand');if(hb)hb.hidden=!u; // 브랜드 매출계산은 로그인한 사람에게만
+    if(id===curUid)return;curUid=id; // 같은 사람이면 저장함을 다시 연결하지 않음
     if(u)await cloudStart(col(id),provName(u),'geunmuzza-cloud-cur-web:'+id);else cloudStop();
   }
   function init(){
