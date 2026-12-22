@@ -25,6 +25,8 @@ create table if not exists public.receipt_jobs (
   finished_at timestamptz,
   applied_at timestamptz
 );
+-- 무엇을 읽는 작업인지: brand=매출조회 영수증, t1=T1 심야 점검표
+alter table public.receipt_jobs add column if not exists kind text not null default 'brand' check (kind in ('brand','t1'));
 create index if not exists receipt_jobs_user_created on public.receipt_jobs (user_id, created_at desc);
 alter table public.receipt_jobs enable row level security;
 drop policy if exists "receipt jobs: read own" on public.receipt_jobs;

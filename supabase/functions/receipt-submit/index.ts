@@ -50,6 +50,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => null);
   const id: string = body?.job_id || "";
   const photos: string[][] = body?.photos;
+  const kind = body?.kind === "t1" ? "t1" : "brand"; // brand=매출조회 영수증, t1=T1 심야 점검표
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) || !Array.isArray(photos) ||
       !photos.length || photos.length > 20 || !photos.every((a) => Array.isArray(a) && a.length >= 1 && a.length <= 4)) {
     return json({ error: "요청 형식이 맞지 않아요" }, 400);
@@ -65,12 +66,13 @@ Deno.serve(async (req) => {
 
   const token = crypto.randomUUID() + crypto.randomUUID();
   const { error: ie } = await admin.from("receipt_jobs").insert({
-    id, user_id: user.id, photo_count: photos.length, photos, token_hash: await sha256(token),
+    id, user_id: user.id, kind, photo_count: photos.length, photos, token_hash: await sha256(token),
   });
   if (ie) return json({ error: "작업을 만들지 못했어요" }, 500);
 
   const text = JSON.stringify({
     job_id: id,
+    kind,
     result_url: `${url}/functions/v1/receipt-result`,
     token,
     photos: photos.map((a) => a.map((p) => byPath.get(p))),

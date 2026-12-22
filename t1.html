@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>T1 심야 매출 · 근무짜</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ef,#121214);--surface:light-dark(#fff,#19191c);--surface2:light-dark(#efece4,#212125);
+--line:light-dark(#dcd7cb,#2e2e34);--fg:light-dark(#1b1a17,#edebe6);--muted:light-dark(#6b675e,#a6a39b);
+--accent:light-dark(#8a6a22,#d9be85);--accent-fg:light-dark(#fff,#121214);
+--bad:light-dark(#c0392b,#ff8a7a);--badbg:light-dark(#fbe4e0,#3a1412);--ok:light-dark(#1f7a4a,#7edda8);
+--font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 6px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}.warn{color:var(--bad)}.ok{color:var(--ok)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px}
+button{cursor:pointer;font-size:15px;padding:0 16px}button.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.mini{min-height:36px;padding:0 10px;font-size:13px}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{padding:10px 12px;border-radius:10px;background:var(--surface2);margin-top:10px}.status.err{background:var(--badbg);color:var(--bad)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}.thumbs img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.slip,.job,.issue{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.slip.bad{border-color:var(--bad)}.issue{background:var(--badbg);border-color:var(--bad)}
+.issue label{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px}.issue input{min-height:0;width:20px;height:20px}
+.job{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g label{font-size:13px;color:var(--muted)}.g input,.g select{width:100%}
+input[type=number]{font-family:var(--mono);text-align:right}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 var(--font);background:var(--surface2);border-radius:10px;padding:14px;margin:0;user-select:all}
+textarea{width:100%;min-height:80px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="small"><a href="./" style="color:inherit">← 근무짜</a></p>
+<h1>T1 심야 매출</h1>
+<p class="muted">점검표 사진을 읽어 심야 전일·금일 매출을 계산하고 보고문을 만들어요. <span class="small">시험 중</span></p>
+<div class="panel" id="gate"><p id="gateMsg">로그인을 확인하는 중…</p></div>
+<main id="app" hidden>
+<section class="panel">
+  <h2>1. 보고 날짜</h2>
+  <div class="bar"><input type="date" id="req" aria-label="보고 날짜"><span class="small muted" id="acct"></span></div>
+  <p class="small muted" id="span"></p>
+</section>
+<section class="panel">
+  <h2>2. 점검표</h2>
+  <div class="bar"><input type="file" id="files" accept="image/*" multiple hidden><button class="pri" id="pick">사진 고르기</button><button class="pri" id="send" disabled>사진 읽기</button><button id="addSlip">직접 입력</button></div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="status" id="status" role="status" hidden></div>
+  <div id="jobs"></div>
+  <div id="slips"></div>
+</section>
+<section class="panel">
+  <h2>3. 정관장</h2>
+  <div class="g">
+    <label>전일 건수<input type="number" min="0" inputmode="numeric" data-j="p0"></label><label>전일 금액($)<input type="number" min="0" step="any" inputmode="decimal" data-j="p1"></label>
+    <label>금일 건수<input type="number" min="0" inputmode="numeric" data-j="c0"></label><label>금일 금액($)<input type="number" min="0" step="any" inputmode="decimal" data-j="c1"></label>
+  </div>
+  <p class="small muted" style="margin-top:8px">비워 두면 0건 / $0로 계산해요.</p>
+</section>
+<section class="panel">
+  <h2>4. 주.담.식 추가</h2>
+  <p class="small muted">점검표에 없는 매출을 더할 때만 쓰세요.</p>
+  <div id="adds"></div><button id="addMore">추가하기</button>
+</section>
+<section class="panel">
+  <h2>5. 특이사항</h2><textarea id="note" aria-label="특이사항" placeholder="없으면 비워 두세요"></textarea>
+</section>
+<section class="panel">
+  <h2>6. 보고문</h2>
+  <div id="issues"></div><div id="calc" class="small muted"></div>
+  <pre id="report" hidden></pre>
+  <div class="bar"><button class="pri" id="copy" disabled>보고문 복사</button><button id="reset">이 날짜 입력 지우기</button><span id="copied" class="small ok" role="status"></span></div>
+</section>
+</main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const prevDay=s=>{const t=new Date(s+'T12:00:00');t.setDate(t.getDate()-1);return iso(t);};
+const md=s=>s.slice(5,7)+'/'+s.slice(8);
+const c2=x=>Math.round(x*100)/100;
+const fmt=x=>c2(x).toLocaleString('en-US',Number.isInteger(c2(x))?{}:{minimumFractionDigits:2,maximumFractionDigits:2});
+const POS=['488','485'];
+const posOf=t=>{const m=/(?:^|\D)(488|485)(?!\d)/.exec(String(t||''));return m?m[1]:'';};
+const numOr=v=>v===''||v==null||!Number.isFinite(+v)?null:+v;
+
+// ---------- 계산 (화면과 분리) ----------
+// st: {slips:[{id,date,pos,n,amt,gross,disc,unsure,src}],jeong:{p0,p1,c0,c1},adds:[{day,n,amt}],note,ok:{확인한 문제 키:1}}
+function compute(req,st){
+  const prev=prevDay(req),issues=[],lines=[],tot={p:[0,0],c:[0,0]};
+  const need=(key,msg,canOk)=>{if(!(canOk&&st.ok[key]))issues.push({key,msg,canOk:!!canOk});};
+  const good=[];
+  st.slips.forEach((s,i)=>{const nm=`점검표 ${i+1}`,sig=[s.id,s.date,s.pos,s.n,s.amt,s.gross,s.disc].join('|');
+    if(!s.date||!s.pos||s.n==null||s.amt==null){need('blank|'+sig,`${nm}: 비어 있는 칸(날짜·POS·건수·금액)을 사진을 보고 채워 주세요.`);return;}
+    if(s.date!==prev&&s.date!==req){need('date|'+sig,`${nm}: 날짜가 ${md(s.date)}이에요. ${md(prev)}나 ${md(req)} 점검표가 아니면 지워 주세요.`);return;}
+    if((s.unsure||[]).length)need('unsure|'+sig,`${nm} (${md(s.date)} POS ${s.pos}): 읽기에 자신 없는 숫자가 있어요. 건수 ${fmt(s.n)}, 총판매액 $${fmt(s.amt)}가 맞나요?`,true);
+    if(s.gross!=null&&s.disc!=null&&Math.abs(s.gross-s.disc-s.amt)>0.011)need('sum|'+sig,`${nm} (${md(s.date)} POS ${s.pos}): 총매출액 ${fmt(s.gross)} − 할인 ${fmt(s.disc)} = ${fmt(s.gross-s.disc)}인데 총판매액은 ${fmt(s.amt)}이에요. 어느 숫자가 맞는지 확인해 주세요.`,true);
+    else if(s.src==='read'&&(s.gross==null||s.disc==null))need('nosum|'+sig,`${nm} (${md(s.date)} POS ${s.pos}): 총매출액이나 할인을 못 읽어 검산하지 못했어요. 총판매액 $${fmt(s.amt)}가 맞나요?`,true);
+    good.push(s);});
+  for(const [k,d] of [['p',prev],['c',req]])for(const pos of POS){
+    const L=good.filter(s=>s.date===d&&s.pos===pos),at=`${md(d)} POS ${pos}`;let n=0,a=0,how='';
+    if(!L.length){need(`none|${d}|${pos}`,`${at} 점검표가 없어요. 빠졌으면 추가하고, 매출이 없었으면 아래에 표시해 주세요.`,true);how='점검표 없음 → 0';}
+    else if(L.length===1){n=L[0].n;a=L[0].amt;how='한 장 그대로';}
+    else if(L.length===2){const [x,y]=L;n=Math.abs(x.n-y.n);a=c2(Math.abs(x.amt-y.amt));
+      how=`${fmt(Math.max(x.n,y.n))}건−${fmt(Math.min(x.n,y.n))}건, $${fmt(Math.max(x.amt,y.amt))}−$${fmt(Math.min(x.amt,y.amt))}`;
+      const sig=[x.n,x.amt,y.n,y.amt].join('|');
+      if(!n&&!a)need(`same|${d}|${pos}|${sig}`,`${at} 점검표 두 장이 완전히 같아요. 같은 사진을 두 번 넣지 않았는지 확인해 주세요. 맞으면 차이는 0이에요.`,true);
+      else if((x.n-y.n)*(x.amt-y.amt)<0)need(`cross|${d}|${pos}|${sig}`,`${at} 두 장 중 건수가 많은 쪽의 금액이 더 적어요. 숫자를 확인해 주세요.`,true);}
+    else{need(`many|${d}|${pos}`,`${at} 점검표가 ${L.length}장이에요. 두 장까지만 계산할 수 있으니 필요 없는 것을 지워 주세요.`);how=`${L.length}장, 확인 필요`;}
+    tot[k][0]+=n;tot[k][1]+=a;lines.push(`${at}: ${fmt(n)}건 / $${fmt(a)} (${how})`);}
+  st.adds.forEach((x,i)=>{if(x.n==null&&x.amt==null)return;
+    if(x.n==null||x.amt==null){need('add|'+i,`추가 매출 ${i+1}: 건수와 금액을 모두 넣어 주세요.`);return;}
+    tot[x.day][0]+=x.n;tot[x.day][1]+=x.amt;lines.push(`추가 (${x.day==='p'?'전일':'금일'}): ${fmt(x.n)}건 / $${fmt(x.amt)}`);});
+  const J=st.jeong,j={p:[J.p0||0,J.p1||0],c:[J.c0||0,J.c1||0]};
+  for(const [k,l] of [['p','전일'],['c','금일']])if((J[k+'0']==null)!==(J[k+'1']==null))need('jeong|'+k,`정관장 ${l}: 건수와 금액을 모두 넣어 주세요.`);
+  const add=(a,b)=>[a[0]+b[0],c2(a[1]+b[1])],T=add(tot.p,tot.c),G=add(j.p,j.c),A=add(T,G),f=x=>`${fmt(x[0])}건 / $${fmt(x[1])}`;
+  const text=`T1 심야 매출 보고 드립니다.
+
+1. 심야 전일 (${md(prev)} 21:30 - 24:00)
+* 주.담.식 : ${f(tot.p)}
+* 정 관 장 : ${f(j.p)}
+
+2. 심야 금일 (${md(req)} 00:00 - 06:30)
+* 주.담.식 : ${f(tot.c)}
+* 정 관 장 : ${f(j.c)}
+
+- 총 매출
+* 주.담.식 : ${f(T)}
+* 정 관 장 : ${f(G)}
+
+* TL) ${f(A)}
+
+3. 특이사항${(st.note||'').trim()?'\n'+st.note.trim():''}`;
+  return {issues,lines,text};
+}
+// 서버가 읽은 결과 → 점검표 목록
+function slipsFrom(result,job){
+  const out=[];const nn=(a,i)=>Array.isArray(a)?numOr(a[i]):null;
+  for(const [ph,v] of Object.entries((result&&result.photos)||{}))((v&&v.slips)||[]).forEach((s,i)=>out.push({id:`${job}-${ph}-${i}`,job,photo:+ph,src:'read',
+    date:/^\d{4}-\d{2}-\d{2}$/.test(s.date||'')?s.date:'',pos:posOf(s.pos),posText:String(s.pos||''),n:nn(s.net,0),amt:nn(s.net,1),gross:nn(s.gross,1),disc:nn(s.discount,1)==null?null:Math.abs(nn(s.discount,1)),unsure:Array.isArray(s.unsure)?s.unsure.map(String):[]}));
+  return out;
+}
+
+// ---------- 저장 (이 기기, 계정별·날짜별) ----------
+let uid='',req=iso(new Date()),st;
+const blank=()=>({slips:[],jeong:{p0:null,p1:null,c0:null,c1:null},adds:[],note:'',ok:{}});
+const key=()=>`t1sales.v1:${uid}:${req}`;
+const load=()=>{st=blank();try{const x=JSON.parse(localStorage.getItem(key())||'null');if(x)st={...st,...x};}catch(e){}};
+const save=()=>{try{localStorage.setItem(key(),JSON.stringify(st));}catch(e){}};
+const status=(m,err)=>{const s=$('#status');s.hidden=false;s.textContent=m;s.className='status'+(err?' err':'');};
+
+// ---------- 화면 ----------
+function drawSlips(){
+  $('#slips').innerHTML=st.slips.length?st.slips.map((s,i)=>`<div class="slip" data-i="${i}"><div class="bar" style="margin:0 0 6px;justify-content:space-between"><b>점검표 ${i+1}</b><span class="small muted">${s.src==='read'?`사진 ${esc(s.photo)}번${s.posText?' · '+esc(s.posText):''}`:'직접 입력'}</span><button class="mini" data-del="${i}">지우기</button></div>
+<div class="g"><label>날짜<input type="date" data-f="date" value="${esc(s.date)}"></label><label>POS<select data-f="pos"><option value="">고르기</option>${POS.map(p=>`<option${p===s.pos?' selected':''}>${p}</option>`).join('')}</select></label>
+<label>판매 건수<input type="number" inputmode="numeric" data-f="n" value="${s.n??''}"></label><label>총판매액($)<input type="number" step="any" inputmode="decimal" data-f="amt" value="${s.amt??''}"></label>
+<label>총매출액 (검산용)<input type="number" step="any" inputmode="decimal" data-f="gross" value="${s.gross??''}"></label><label>할인 총액 (검산용)<input type="number" step="any" inputmode="decimal" data-f="disc" value="${s.disc??''}"></label></div></div>`).join(''):'<p class="small muted" style="margin-top:10px">아직 점검표가 없어요. 사진을 읽거나 직접 입력하세요.</p>';
+}
+function drawAdds(){$('#adds').innerHTML=st.adds.map((x,i)=>`<div class="slip" data-a="${i}"><div class="g"><label>구분<select data-f="day"><option value="p"${x.day==='p'?' selected':''}>전일</option><option value="c"${x.day==='c'?' selected':''}>금일</option></select></label><label>&nbsp;<button class="mini" data-dela="${i}" style="width:100%;min-height:44px">지우기</button></label><label>건수<input type="number" inputmode="numeric" data-f="n" value="${x.n??''}"></label><label>금액($)<input type="number" step="any" inputmode="decimal" data-f="amt" value="${x.amt??''}"></label></div></div>`).join('');}
+function drawOut(){
+  const r=compute(req,st);
+  $('#issues').innerHTML=r.issues.length?`<p class="warn"><b>확인이 필요해요 (${r.issues.length})</b> 모두 해결하면 보고문이 나와요.</p>`+r.issues.map(x=>`<div class="issue">${esc(x.msg)}${x.canOk?`<label><input type="checkbox" data-ok="${esc(x.key)}">확인했어요. 이대로 계산</label>`:''}</div>`).join(''):'';
+  $('#calc').innerHTML='<h3>계산 내역</h3>'+r.lines.map(esc).join('<br>')+(Object.keys(st.ok).length?'<br><button class="mini" id="clearOk" style="margin-top:8px">확인 표시 모두 취소</button>':'');
+  const ok=!r.issues.length;$('#report').hidden=!ok;$('#report').textContent=ok?r.text:'';$('#copy').disabled=!ok;$('#copied').textContent='';
+}
+function drawAll(){$('#req').value=req;const p=prevDay(req);$('#span').textContent=`심야 전일 ${md(p)} 21:30~24:00 · 심야 금일 ${md(req)} 00:00~06:30`;
+  document.querySelectorAll('[data-j]').forEach(i=>i.value=st.jeong[i.dataset.j]??'');$('#note').value=st.note;drawSlips();drawAdds();drawOut();}
+const changed=()=>{save();drawOut();};
+$('#req').onchange=e=>{if(e.target.value){req=e.target.value;load();drawAll();}};
+$('#slips').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const s=st.slips[+e.target.closest('[data-i]').dataset.i];s[f]=f==='date'||f==='pos'?e.target.value:numOr(e.target.value);changed();});
+$('#slips').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){st.slips.splice(+b.dataset.del,1);drawSlips();changed();}});
+$('#addSlip').onclick=()=>{st.slips.push({id:'m'+Date.now(),src:'manual',date:req,pos:'',n:null,amt:null,gross:null,disc:null,unsure:[]});drawSlips();changed();};
+$('#adds').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const x=st.adds[+e.target.closest('[data-a]').dataset.a];x[f]=f==='day'?e.target.value:numOr(e.target.value);changed();});
+$('#adds').addEventListener('click',e=>{const b=e.target.closest('[data-dela]');if(b){st.adds.splice(+b.dataset.dela,1);drawAdds();changed();}});
+$('#addMore').onclick=()=>{st.adds.push({day:'c',n:null,amt:null});drawAdds();changed();};
+document.querySelectorAll('[data-j]').forEach(i=>i.addEventListener('input',()=>{st.jeong[i.dataset.j]=numOr(i.value);changed();}));
+$('#note').oninput=e=>{st.note=e.target.value;changed();};
+$('#issues').addEventListener('change',e=>{if(e.target.dataset.ok){st.ok[e.target.dataset.ok]=1;changed();}});
+$('#calc').addEventListener('click',e=>{if(e.target.id==='clearOk'){st.ok={};changed();}});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#report').textContent);$('#copied').textContent='복사했어요';}catch(e){getSelection().selectAllChildren($('#report'));$('#copied').textContent='보고문을 선택했어요. 길게 눌러 복사하세요';}};
+let armed=0;$('#reset').onclick=e=>{const b=e.target;if(!armed){b.textContent='한 번 더 누르면 지워요';armed=setTimeout(()=>{armed=0;b.textContent='이 날짜 입력 지우기';},4000);return;}clearTimeout(armed);armed=0;b.textContent='이 날짜 입력 지우기';st=blank();save();drawAll();};
+
+// ---------- 사진 읽기 (브랜드 매출계산과 같은 서버 읽기, kind:'t1') ----------
+let sb=null,files=[],timer=null,sending=false;
+const loadImg=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진 파일을 열 수 없어요'));i.src=URL.createObjectURL(f);});
+const cut=(img,x,y,w,h,max,up)=>{const s=Math.min(up,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,x,y,w,h,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.92));};
+async function pieces(f){const img=await loadImg(f),W=img.naturalWidth,H=img.naturalHeight,out=[await cut(img,0,0,W,H,1568,1)],L=Math.max(W,H),len=Math.round(L*.45),step=(L-len)/2;
+  for(let i=0;i<3;i++){const o=Math.round(i*step);out.push(await cut(img,W>=H?o:0,W>=H?0:o,W>=H?len:W,W>=H?H:len,1568,2.5));}
+  URL.revokeObjectURL(img.src);return out;}
+$('#pick').onclick=()=>$('#files').click();
+$('#files').onchange=e=>{files=[...e.target.files];e.target.value='';$('#thumbs').innerHTML='';for(const f of files){const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(f);$('#thumbs').append(i);}
+  $('#send').disabled=sending||!files.length||files.length>20;if(files.length)status(files.length>20?'사진은 한 번에 20장까지 보낼 수 있어요.':`사진 ${files.length}장을 골랐어요. ‘사진 읽기’를 누르세요.`,files.length>20);};
+$('#send').onclick=async()=>{
+  if(!files.length||sending)return;sending=true;$('#send').disabled=$('#pick').disabled=true;const job=crypto.randomUUID(),list=files.slice();
+  try{const paths=[];
+    for(let i=0;i<list.length;i++){status(`사진 올리는 중… ${i+1}/${list.length}장 · 다 올라갈 때까지만 이 화면을 열어 두세요`);const one=[],ps=await pieces(list[i]);
+      for(let k=0;k<ps.length;k++){const path=`${uid}/${job}/${i+1}-${k}.jpg`;const {error}=await sb.storage.from('receipts').upload(path,ps[k],{contentType:'image/jpeg'});if(error)throw error;one.push(path);}paths.push(one);}
+    const {data:s}=await sb.auth.getSession(),tok=s&&s.session&&s.session.access_token;
+    const r=await fetch(window.SB_URL+'/functions/v1/receipt-submit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:window.SB_KEY},body:JSON.stringify({job_id:job,kind:'t1',photos:paths})});
+    const j=await r.json().catch(()=>null);if(!r.ok||!j||!j.ok)throw new Error(j&&j.error||'HTTP '+r.status);
+    files=[];$('#thumbs').innerHTML='';status('보냈어요. 이제 화면을 꺼도 돼요. 몇 분 뒤 아래에 "다 읽음"이 뜨면 "점검표에 넣기"를 누르세요.');poll();
+  }catch(e){status('사진을 보내지 못했어요: '+(e&&e.message||e),true);}
+  finally{sending=false;$('#pick').disabled=false;$('#send').disabled=!files.length;}
+};
+const ST={queued:'보냄',reading:'읽는 중',done:'다 읽음',failed:'못 읽음'};
+async function poll(){
+  clearTimeout(timer);if(!sb||!uid)return;let rows;
+  try{const {data,error}=await sb.from('receipt_jobs').select('id,created_at,status,photo_count,error,applied_at').eq('kind','t1').order('created_at',{ascending:false}).limit(5);if(error)throw error;rows=data||[];}
+  catch(e){$('#jobs').innerHTML='<p class="small warn">읽기 목록을 불러오지 못했어요.</p>';timer=setTimeout(poll,30000);return;}
+  $('#jobs').innerHTML=rows.map(r=>{const t=new Date(r.created_at);return `<div class="job"><span>${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())} · 사진 ${esc(r.photo_count)}장 · <b>${esc(ST[r.status]||r.status)}</b></span>${r.status==='done'?`<button class="mini${r.applied_at?'':' pri'}" data-apply="${esc(r.id)}">${r.applied_at?'다시 넣기':'점검표에 넣기'}</button>`:r.status==='failed'?`<span class="small warn">${esc(r.error)}</span>`:''}</div>`;}).join('');
+  if(!document.hidden&&rows.some(r=>r.status==='queued'||r.status==='reading'))timer=setTimeout(poll,15000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+$('#jobs').addEventListener('click',async e=>{const b=e.target.closest('[data-apply]');if(!b)return;b.disabled=true;const id=b.dataset.apply;
+  try{const {data,error}=await sb.from('receipt_jobs').select('id,result').eq('id',id).single();if(error)throw error;
+    const got=slipsFrom(data.result,id),fail=(data.result&&data.result.failed)||[];
+    if(!got.length)throw new Error('점검표를 찾지 못했어요. 사진을 다시 찍어 주세요');
+    // 같은 읽기를 다시 넣으면 바꿔 넣음 (두 번 더해지지 않게)
+    st.slips=st.slips.filter(s=>s.job!==id).concat(got);save();drawAll();
+    status(`점검표 ${got.length}장을 넣었어요. 사진과 숫자가 맞는지 확인해 주세요.${fail.length?` 못 읽은 사진: ${fail.join(', ')}번`:''}`,!!fail.length);
+    await sb.from('receipt_jobs').update({applied_at:new Date().toISOString()}).eq('id',id);poll();
+  }catch(x){status('결과를 넣지 못했어요: '+(x&&x.message||x),true);b.disabled=false;}});
+
+// ---------- 로그인 확인: 지금은 시험용 아이디만 ----------
+const gate=h=>{$('#gate').hidden=false;$('#app').hidden=true;$('#gateMsg').innerHTML=h;};
+function enter(u){
+  if(!u){uid='';clearTimeout(timer);gate('시험용 아이디로 로그인해야 쓸 수 있어요. <a href="./" style="color:var(--accent)">근무짜에서 로그인하기</a>');return;}
+  if((u.app_metadata||{}).provider!=='email'){uid='';gate('지금은 시험용 아이디에서만 쓸 수 있어요. 근무짜에서 로그아웃한 뒤 시험용 아이디로 로그인해 주세요. <a href="./" style="color:var(--accent)">근무짜로 가기</a>');return;}
+  if(u.id===uid)return;uid=u.id;$('#acct').textContent='시험용 아이디 · '+((u.user_metadata||{}).name||'');$('#gate').hidden=true;$('#app').hidden=false;load();drawAll();poll();
+}
+if(!window.SB_URL)gate('로그인 설정이 없어요.');
+else{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onerror=()=>gate('로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+  s.onload=()=>{sb=window.supabase.createClient(window.SB_URL,window.SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true}});sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>enter(ses&&ses.user||null),0));};document.head.appendChild(s);}
+window.__t1={compute,slipsFrom};
+}
+</script>
+</body>
+</html>

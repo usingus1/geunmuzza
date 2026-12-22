@@ -776,7 +776,7 @@ async function pollJobs(){
   const u=await sbUser().catch(()=>null);
   if(!u){$('#jobsBox').hidden=true;return;}
   $('#jobsBox').hidden=false;
-  try{const {data,error}=await sbClient.from(JOBT).select('id,created_at,status,photo_count,error,finished_at,applied_at').order('created_at',{ascending:false}).limit(8);if(error)throw error;jobRows=data||[];}
+  try{const {data,error}=await sbClient.from(JOBT).select('id,created_at,status,photo_count,error,finished_at,applied_at').eq('kind','brand').order('created_at',{ascending:false}).limit(8);if(error)throw error;jobRows=data||[];}
   catch(e){$('#jobs').innerHTML='<p class="small warn">서버 작업 목록을 불러오지 못했어요.</p>';return;}
   renderJobs();
   if(jobRows.some(r=>r.status==='queued'||r.status==='reading')&&!document.hidden)jobTimer=setTimeout(pollJobs,15000);
