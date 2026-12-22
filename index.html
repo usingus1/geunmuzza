@@ -3612,14 +3612,16 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
       '<li><b>📅 매달 바꿀 것만 입력</b><span>다음 달엔 필휴일·연월차만 고치면 바로 근무표 완성</span></li>'+
       '<li><b>🧮 잔여 연차 자동 계산</b><span>입사일만 넣으면 보유·사용·잔여 연차를 팀원 전체 한 화면에서</span></li>'+
       '<li><b>📱 폰·PC 어디서나</b><span>같은 계정으로 로그인하면 어느 기기에서든 같은 정보</span></li></ul>'+
-      '<div class="lpact"><button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button><small>로그인 없이도 근무표 작성은 그대로 돼요 · 무료</small></div>';
+      '<div class="lpact"><button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button><button type="button" id="promoTest">시험용 아이디로 로그인</button><small>로그인 없이도 근무표 작성은 그대로 돼요 · 무료</small></div>';
   }
   async function startLogin(b){
     b.disabled=true;
     const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.login,options:{redirectTo:location.origin+location.pathname}});
     if(error){b.disabled=false;toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요');}
   }
-  if(promo)promo.addEventListener('click',e=>{const b=e.target.closest('button[data-login]');if(b&&sb)startLogin(b);});
+  if(promo)promo.addEventListener('click',e=>{
+    if(e.target.closest('#promoTest')){const m=$('#loginMenu');if(m){m.hidden=false;const o=$('#loginOpen');if(o)o.setAttribute('aria-expanded','true');$('#tlId').focus();}return;}
+    const b=e.target.closest('button[data-login]');if(b&&sb)startLogin(b);});
   function draw(u){
     drawPromo(u);box.hidden=false;
     if(!u){box.innerHTML='<button type="button" id="loginOpen" aria-expanded="false">🔑 로그인</button>'+
