@@ -3,6 +3,16 @@
 // 배포할 때 "Verify JWT"(JWT 확인)를 꺼야 합니다. 대신 작업별 토큰으로 확인합니다.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// 서버 전용 키: 새 키 방식(SUPABASE_SECRET_KEYS)이 있으면 그것, 없으면 예전 service_role 키
+function serviceKey(): string {
+  try {
+    const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const v = k.default || Object.values(k)[0];
+    if (typeof v === "string" && v) return v;
+  } catch (_) { /* 없으면 아래로 */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const sha256 = async (t: string) =>
@@ -18,7 +28,7 @@ Deno.serve(async (req) => {
   const { job_id, token, status } = body;
   if (!job_id || !token || (status !== "done" && status !== "failed")) return json({ error: "bad request" }, 400);
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey(), { auth: { persistSession: false } });
   const { data: job } = await admin.from("receipt_jobs").select("id,token_hash,status,photos").eq("id", job_id).maybeSingle();
   if (!job || !job.token_hash || job.token_hash !== await sha256(token)) return json({ error: "unknown job or token" }, 403);
 

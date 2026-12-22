@@ -31,8 +31,11 @@ drop policy if exists "receipt jobs: read own" on public.receipt_jobs;
 create policy "receipt jobs: read own" on public.receipt_jobs for select to authenticated using (auth.uid() = user_id);
 drop policy if exists "receipt jobs: mark applied" on public.receipt_jobs;
 create policy "receipt jobs: mark applied" on public.receipt_jobs for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
--- 브라우저에서는 '정리판에 넣음' 시각만 바꿀 수 있게
-revoke insert, update, delete on public.receipt_jobs from anon, authenticated;
+-- 표 권한: 서버 함수(service_role)는 모두, 브라우저(로그인 사용자)는 자기 작업 보기와 '정리판에 넣음' 시각만
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.receipt_readers, public.receipt_jobs to service_role;
+revoke all on public.receipt_readers from anon, authenticated;
+revoke all on public.receipt_jobs from anon, authenticated;
 grant select on public.receipt_jobs to authenticated;
 grant update (applied_at) on public.receipt_jobs to authenticated;
 

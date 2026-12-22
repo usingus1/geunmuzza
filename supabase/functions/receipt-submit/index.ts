@@ -3,6 +3,16 @@
 // 필요한 비밀값(Edge Functions > Secrets): ROUTINE_FIRE_URL, ROUTINE_FIRE_TOKEN
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// 서버 전용 키: 새 키 방식(SUPABASE_SECRET_KEYS)이 있으면 그것, 없으면 예전 service_role 키
+function serviceKey(): string {
+  try {
+    const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const v = k.default || Object.values(k)[0];
+    if (typeof v === "string" && v) return v;
+  } catch (_) { /* 없으면 아래로 */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -19,7 +29,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST만 받아요" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL")!;
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const admin = createClient(url, serviceKey(), { auth: { persistSession: false } });
   const fireUrl = Deno.env.get("ROUTINE_FIRE_URL"), fireTok = Deno.env.get("ROUTINE_FIRE_TOKEN");
   if (!fireUrl || !fireTok) return json({ error: "서버 설정이 아직 끝나지 않았어요 (관리자 문의)" }, 500);
 
@@ -28,7 +38,8 @@ Deno.serve(async (req) => {
   const user = ud?.user;
   if (!user) return json({ error: "로그인이 필요해요" }, 401);
 
-  const { data: reader } = await admin.from("receipt_readers").select("daily_limit").eq("user_id", user.id).maybeSingle();
+  const { data: reader, error: re } = await admin.from("receipt_readers").select("daily_limit").eq("user_id", user.id).maybeSingle();
+  if (re) return json({ error: `허락 목록을 읽지 못했어요 (${re.message})` }, 500);
   if (!reader) return json({ error: "서버 읽기를 쓸 수 있게 허락된 계정이 아니에요. 관리자에게 문의하세요." }, 403);
   const since = new Date(Date.now() - 864e5).toISOString();
   const { count } = await admin.from("receipt_jobs").select("id", { count: "exact", head: true })
