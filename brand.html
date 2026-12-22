@@ -262,7 +262,7 @@ async function initStore(){
       const sb=window.supabase.createClient(window.SB_URL,window.SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});sbClient=sb;
       const {data}=await sb.auth.getUser();const u=data&&data.user;
       if(u){const T='member_saves',ID='brand-sales-names';
-        store={label:((u.app_metadata||{}).provider==='kakao'?'카카오 계정':'Google 계정'),
+        store={label:({kakao:'카카오 계정',email:'시험용 아이디'})[(u.app_metadata||{}).provider]||'Google 계정',
           load:async()=>{const {data,error}=await sb.from(T).select('state').eq('id',ID).maybeSingle();if(error)throw error;return (data&&data.state)||{}},
           save:async m=>{const {error}=await sb.from(T).upsert({user_id:u.id,id:ID,name:'브랜드 매출계산 상품명',saved_at:new Date().toISOString(),state:{names:m.names,order:m.order,jtiMap:m.jtiMap,jtiRows:m.jtiRows}},{onConflict:'user_id,id'});if(error)throw error;}};}
     }catch(e){}
@@ -736,7 +736,7 @@ $('#btnServer').onclick=async()=>{
   if(!files.length)return;
   const btn=$('#btnServer');
   const u=await sbUser().catch(()=>null);
-  if(!u)return status('서버로 보내려면 근무짜에서 카카오나 Google로 로그인해 주세요.',true);
+  if(!u)return status('서버로 보내려면 근무짜에서 로그인해 주세요 (카카오·Google·시험용 아이디).',true);
   btn.disabled=true;$('#btnPick').disabled=true;
   const jobId=crypto.randomUUID(),list=files.slice();
   try{

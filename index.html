@@ -609,6 +609,7 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .loginmenu .lkakao{background:#FEE500;color:#191600;border-color:#FEE500;font-weight:700}
 .loginmenu .lgoogle{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700}
 .loginmenu a{font-size:12px;color:var(--muted)}
+.loginmenu .tlogin{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line2)}.loginmenu .tlogin input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface2);color:var(--fg)}.loginmenu .tlogin small{font-size:12px;color:var(--muted)}
 .acctbtns button{background:var(--accent-soft);color:var(--accent);border-color:rgba(217,190,133,.4);font-weight:600}
 .acctbtns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
 .memview{display:none;flex-direction:column;gap:14px}
@@ -3600,7 +3601,9 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
         async delete(){const {error}=await sb.from(T).delete().eq('id',id);if(error)throw error;}};}
     };
   }
-  const provName=u=>((u.app_metadata||{}).provider==='kakao'?'카카오 계정':'Google 계정');
+  const provName=u=>{const p=(u.app_metadata||{}).provider;return p==='kakao'?'카카오 계정':p==='email'?'시험용 아이디':'Google 계정';};
+  // 시험용 아이디: test1 처럼 입력하면 test1@geunmuzza.test 계정으로 로그인 (관리자가 Supabase에 만든 계정만)
+  const testEmail=id=>{id=String(id||'').trim().toLowerCase();return id.includes('@')?id:id+'@geunmuzza.test';};
   const promo=$('#loginPromo');
   function drawPromo(u){
     if(!promo)return;promo.hidden=!!u;if(u)return;
@@ -3622,6 +3625,7 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
     if(!u){box.innerHTML='<button type="button" id="loginOpen" aria-expanded="false">🔑 로그인</button>'+
       '<div class="loginmenu" id="loginMenu" hidden><p><b>팀원정보</b>를 한 번 저장해 두면 다음 달부터는 필휴·연월차만 고쳐서 바로 짜요. 잔여 연차도 자동 계산돼요.</p>'+
       '<button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button>'+
+      '<form class="tlogin" id="testLogin"><small>시험용 아이디로 로그인</small><input id="tlId" autocomplete="username" autocapitalize="none" placeholder="아이디 (예: test1)" required><input id="tlPw" type="password" autocomplete="current-password" placeholder="비밀번호" required><button type="submit">시험용 아이디로 로그인</button></form>'+
       '<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>';return;}
     const m=u.user_metadata||{},nm=m.name||m.full_name||m.nickname||m.preferred_username||'';
     box.innerHTML=`<span class="who">${esc(provName(u))}${nm?` · <b>${esc(nm)}</b>`:''}</span><button type="button" id="logoutBtn">로그아웃</button>`;
@@ -3642,6 +3646,13 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
     if(b.id==='loginOpen'){const m=$('#loginMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return;}
     if(b.dataset.login){startLogin(b);return;}
     if(b.id==='logoutBtn'){await sb.auth.signOut();toast('로그아웃했어요. 이 브라우저에 있는 근무표는 그대로 남아 있어요');}
+  });
+  box.addEventListener('submit',async e=>{
+    if(e.target.id!=='testLogin')return;e.preventDefault();if(!sb)return;
+    const f=e.target,btn=f.querySelector('button');btn.disabled=true;
+    const {error}=await sb.auth.signInWithPassword({email:testEmail($('#tlId').value),password:$('#tlPw').value});
+    btn.disabled=false;
+    if(error)toast('아이디나 비밀번호가 맞지 않아요');else toast('시험용 아이디로 로그인했어요');
   });
   document.addEventListener('pointerdown',e=>{const m=$('#loginMenu');if(m&&!m.hidden&&!box.contains(e.target))m.hidden=true;});
   draw(null);
