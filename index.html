@@ -3589,7 +3589,7 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
 // 로그인(카카오·구글): Supabase. config.js 에 SB_URL·SB_KEY 가 있을 때만 켜짐
 (function(){
   const box=$('#loginBox');if(!box||!window.SB_URL||!window.SB_KEY)return;
-  const T='member_saves';let sb=null,curUid;
+  const T='member_saves';let sb=null,curUid,wasAdm=false;
   const toDoc=(id,r)=>({id,exists:!!r,data:()=>r?{name:r.name,savedAt:r.saved_at,state:r.state}:undefined});
   function col(uid){ // 저장함 코드가 쓰는 모양(doc·orderBy)에 맞춘 Supabase 연결
     return {
@@ -3635,8 +3635,11 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
   }
   async function apply(u){
     const id=u?u.id:null;draw(u);
+    // 관리자 계정 표시는 Supabase의 app_metadata.admin (본인이 바꿀 수 없는 값). 여기서는 메뉴를 보이는 데만 씀
+    const adm=!!u&&(u.app_metadata||{}).admin===true;
     const hb=$('#homeBrand');if(hb)hb.hidden=!u; // 브랜드 매출계산은 로그인한 사람에게만
-    const ht=$('#homeT1');if(ht)ht.hidden=!(u&&(u.app_metadata||{}).provider==='email'); // T1 심야 매출은 시험용 아이디에게만
+    const ht=$('#homeT1');if(ht)ht.hidden=!(u&&(u.app_metadata||{}).provider==='email'||adm); // T1 심야 매출은 시험용 아이디와 관리자 계정에게만
+    if(adm!==wasAdm){wasAdm=adm;setAdmin(adm);} // 관리자 계정으로 로그인하면 관리자 메뉴도 켬
     if(id===curUid)return;curUid=id; // 같은 사람이면 저장함을 다시 연결하지 않음
     if(u)await cloudStart(col(id),provName(u),'geunmuzza-cloud-cur-web:'+id);else cloudStop();
   }
