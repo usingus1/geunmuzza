@@ -47,12 +47,12 @@ textarea{width:100%;min-height:80px}
 <main id="app" hidden>
 <section class="panel">
   <h2>1. 보고 날짜</h2>
-  <div class="bar"><input type="date" id="req" aria-label="보고 날짜"><span class="small muted" id="acct"></span></div>
+  <div class="bar"><input type="date" id="req" aria-label="보고 날짜"><button id="reset">전체 초기화</button><span class="small muted" id="acct"></span></div>
   <p class="small muted" id="span"></p>
 </section>
 <section class="panel">
   <h2>2. 점검표</h2>
-  <div class="bar"><input type="file" id="files" accept="image/*" multiple hidden><button class="pri" id="pick">사진 고르기</button><button class="pri" id="send" disabled>사진 읽기</button><button id="addSlip">직접 입력</button></div>
+  <div class="bar"><input type="file" id="files" accept="image/*" multiple hidden><button class="pri" id="pick">사진 고르기</button><button class="pri" id="send" disabled>사진 읽기</button><button id="addSlip">직접 입력</button><button id="clearSlips">점검표 모두 지우기</button></div>
   <div class="thumbs" id="thumbs"></div>
   <div class="status" id="status" role="status" hidden></div>
   <div id="jobs"></div>
@@ -78,7 +78,7 @@ textarea{width:100%;min-height:80px}
   <h2>6. 보고문</h2>
   <div id="issues"></div><div id="calc" class="small muted"></div>
   <pre id="report" hidden></pre>
-  <div class="bar"><button class="pri" id="copy" disabled>보고문 복사</button><button id="reset">이 날짜 입력 지우기</button><span id="copied" class="small ok" role="status"></span></div>
+  <div class="bar"><button class="pri" id="copy" disabled>보고문 복사</button><span id="copied" class="small ok" role="status"></span></div>
 </section>
 </main>
 </div>
@@ -162,6 +162,7 @@ const status=(m,err)=>{const s=$('#status');s.hidden=false;s.textContent=m;s.cla
 
 // ---------- 화면 ----------
 function drawSlips(){
+  $('#clearSlips').hidden=!st.slips.length;
   $('#slips').innerHTML=st.slips.length?st.slips.map((s,i)=>`<div class="slip" data-i="${i}"><div class="bar" style="margin:0 0 6px;justify-content:space-between"><b>점검표 ${i+1}</b><span class="small muted">${s.src==='read'?`사진 ${esc(s.photo)}번${s.posText?' · '+esc(s.posText):''}`:'직접 입력'}</span><button class="mini" data-del="${i}">지우기</button></div>
 <div class="g"><label>날짜<input type="date" data-f="date" value="${esc(s.date)}"></label><label>POS<select data-f="pos"><option value="">고르기</option>${POS.map(p=>`<option${p===s.pos?' selected':''}>${p}</option>`).join('')}</select></label>
 <label>판매 건수<input type="number" inputmode="numeric" data-f="n" value="${s.n??''}"></label><label>총판매액($)<input type="number" step="any" inputmode="decimal" data-f="amt" value="${s.amt??''}"></label>
@@ -177,7 +178,7 @@ function drawOut(){
 function drawAll(){$('#req').value=req;const p=prevDay(req);$('#span').textContent=`심야 전일 ${md(p)} 21:30~24:00 · 심야 금일 ${md(req)} 00:00~06:30`;
   document.querySelectorAll('[data-j]').forEach(i=>i.value=st.jeong[i.dataset.j]??'');$('#note').value=st.note;drawSlips();drawAdds();drawOut();}
 const changed=()=>{save();drawOut();};
-$('#req').onchange=e=>{if(e.target.value){req=e.target.value;load();drawAll();}};
+$('#req').onchange=e=>{offAll();offSlips();if(e.target.value){req=e.target.value;load();drawAll();}};
 $('#slips').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const s=st.slips[+e.target.closest('[data-i]').dataset.i];s[f]=f==='date'||f==='pos'?e.target.value:numOr(e.target.value);changed();});
 $('#slips').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){st.slips.splice(+b.dataset.del,1);drawSlips();changed();}});
 $('#addSlip').onclick=()=>{st.slips.push({id:'m'+Date.now(),src:'manual',date:req,pos:'',n:null,amt:null,gross:null,disc:null,unsure:[]});drawSlips();changed();};
@@ -189,7 +190,10 @@ $('#note').oninput=e=>{st.note=e.target.value;changed();};
 $('#issues').addEventListener('change',e=>{if(e.target.dataset.ok){st.ok[e.target.dataset.ok]=1;changed();}});
 $('#calc').addEventListener('click',e=>{if(e.target.id==='clearOk'){st.ok={};changed();}});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#report').textContent);$('#copied').textContent='복사했어요';}catch(e){getSelection().selectAllChildren($('#report'));$('#copied').textContent='보고문을 선택했어요. 길게 눌러 복사하세요';}};
-let armed=0;$('#reset').onclick=e=>{const b=e.target;if(!armed){b.textContent='한 번 더 누르면 지워요';armed=setTimeout(()=>{armed=0;b.textContent='이 날짜 입력 지우기';},4000);return;}clearTimeout(armed);armed=0;b.textContent='이 날짜 입력 지우기';st=blank();save();drawAll();};
+// 두 번 눌러야 지움 (잘못 눌러 지우지 않게)
+const twice=(sel,fn)=>{const b=$(sel),t0=b.textContent;let t=0;const off=()=>{clearTimeout(t);t=0;b.textContent=t0;};b.onclick=()=>{if(!t){b.textContent='한 번 더 누르면 지워요';t=setTimeout(off,4000);return;}off();fn();};return off;};
+const offAll=twice('#reset',()=>{st=blank();save();drawAll();status(`${md(req)} 보고의 입력을 모두 지웠어요. 읽은 사진은 "다시 넣기"로 되돌릴 수 있어요.`);});
+const offSlips=twice('#clearSlips',()=>{st.slips=[];st.ok={};drawSlips();changed();status('점검표를 모두 지웠어요. 정관장·추가 매출·특이사항은 그대로예요.');});
 
 // ---------- 사진 읽기 (브랜드 매출계산과 같은 서버 읽기, kind:'t1') ----------
 let sb=null,files=[],timer=null,sending=false;
