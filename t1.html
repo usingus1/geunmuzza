@@ -53,6 +53,7 @@ textarea{width:100%;min-height:80px}
 <section class="panel">
   <h2>2. 점검표</h2>
   <div class="bar"><input type="file" id="files" accept="image/*" multiple hidden><button class="pri" id="pick">사진 고르기</button><button class="pri" id="send" disabled>사진 읽기</button><button id="addSlip">직접 입력</button><button id="clearSlips">점검표 모두 지우기</button></div>
+  <p class="small muted">전일·금일 점검표 사진을 한 번에 모두 고르세요. 새로 읽은 것을 넣으면 전에 읽은 점검표는 지워지고, 직접 입력한 것은 남아요.</p>
   <div class="thumbs" id="thumbs"></div>
   <div class="status" id="status" role="status" hidden></div>
   <div id="jobs"></div>
@@ -220,7 +221,7 @@ $('#send').onclick=async()=>{
 const ST={queued:'보냄',reading:'읽는 중',done:'다 읽음',failed:'못 읽음'};
 async function poll(){
   clearTimeout(timer);if(!sb||!uid)return;let rows;
-  try{const {data,error}=await sb.from('receipt_jobs').select('id,created_at,status,photo_count,error,applied_at').eq('kind','t1').order('created_at',{ascending:false}).limit(5);if(error)throw error;rows=data||[];}
+  try{const {data,error}=await sb.from('receipt_jobs').select('id,created_at,status,photo_count,error,applied_at').eq('kind','t1').order('created_at',{ascending:false}).limit(1);if(error)throw error;rows=data||[];}
   catch(e){$('#jobs').innerHTML='<p class="small warn">읽기 목록을 불러오지 못했어요.</p>';timer=setTimeout(poll,30000);return;}
   $('#jobs').innerHTML=rows.map(r=>{const t=new Date(r.created_at);return `<div class="job"><span>${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())} · 사진 ${esc(r.photo_count)}장 · <b>${esc(ST[r.status]||r.status)}</b></span>${r.status==='done'?`<button class="mini${r.applied_at?'':' pri'}" data-apply="${esc(r.id)}">${r.applied_at?'다시 넣기':'점검표에 넣기'}</button>`:r.status==='failed'?`<span class="small warn">${esc(r.error)}</span>`:''}</div>`;}).join('');
   if(!document.hidden&&rows.some(r=>r.status==='queued'||r.status==='reading'))timer=setTimeout(poll,15000);
@@ -230,9 +231,10 @@ $('#jobs').addEventListener('click',async e=>{const b=e.target.closest('[data-ap
   try{const {data,error}=await sb.from('receipt_jobs').select('id,result').eq('id',id).single();if(error)throw error;
     const got=slipsFrom(data.result,id),fail=(data.result&&data.result.failed)||[];
     if(!got.length)throw new Error('점검표를 찾지 못했어요. 사진을 다시 찍어 주세요');
-    // 같은 읽기를 다시 넣으면 바꿔 넣음 (두 번 더해지지 않게)
-    st.slips=st.slips.filter(s=>s.job!==id).concat(got);save();drawAll();
-    status(`점검표 ${got.length}장을 넣었어요. 사진과 숫자가 맞는지 확인해 주세요.${fail.length?` 못 읽은 사진: ${fail.join(', ')}번`:''}`,!!fail.length);
+    // 새로 읽은 것을 넣으면 전에 읽은 점검표는 지움. 직접 입력한 것은 남김. 확인 표시도 처음부터 다시
+    const old=st.slips.filter(s=>s.src==='read'&&s.job!==id).length;
+    st.slips=st.slips.filter(s=>s.src!=='read').concat(got);st.ok={};save();drawAll();
+    status(`점검표 ${got.length}장을 넣었어요.${old?` 전에 읽은 ${old}장은 지웠어요.`:''} 사진과 숫자가 맞는지 확인해 주세요.${fail.length?` 못 읽은 사진: ${fail.join(', ')}번`:''}`,!!fail.length);
     await sb.from('receipt_jobs').update({applied_at:new Date().toISOString()}).eq('id',id);poll();
   }catch(x){status('결과를 넣지 못했어요: '+(x&&x.message||x),true);b.disabled=false;}});
 
