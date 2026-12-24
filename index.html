@@ -959,11 +959,12 @@ const isLeave=x=>x==='Y'||x==='y';
 
 // 공휴일: 양력 고정 + 2026·2027 음력·대체공휴일(머리글 클릭으로 수정 가능)
 const FIXED_HOL=['01-01','03-01','05-05','06-06','08-15','10-03','10-09','12-25'];
+const HOL_2026=['05-01','07-17']; // 노동절·제헌절: 2026년부터 공휴일
 const EXTRA_HOL={
   2026:['02-16','02-17','02-18','03-02','05-24','05-25','06-03','08-17','09-24','09-25','09-26','10-05'],
-  2027:['02-06','02-07','02-08','02-09','05-13','08-16','09-14','09-15','09-16','10-04','10-11','12-27']
+  2027:['02-06','02-07','02-08','02-09','05-03','05-13','07-19','08-16','09-14','09-15','09-16','10-04','10-11','12-27']
 };
-function defaultHolidays(y,m){const mm=pad(m);return [...FIXED_HOL,...(EXTRA_HOL[y]||[])].filter(s=>s.startsWith(mm+'-')).map(s=>+s.slice(3)).filter(d=>d<=dim(y,m)).sort((a,b)=>a-b);}
+function defaultHolidays(y,m){const mm=pad(m);return [...FIXED_HOL,...(y>=2026?HOL_2026:[]),...(EXTRA_HOL[y]||[])].filter(s=>s.startsWith(mm+'-')).map(s=>+s.slice(3)).filter(d=>d<=dim(y,m)).sort((a,b)=>a-b);}
 
 let S=null, brush='P', viewTeam='all', memOn=false, memPrevMode='home';
 
@@ -1021,7 +1022,12 @@ function normalize(o){ // 이전 버전 파일: 월차(W)를 연월차(Y)로 합
   if(o.defaults.newPart!=='day')o.defaults.newPart='night';
   if(o.defaults.day&&!o.defaults.day.doV){o.defaults.day.dayOrder='CA';o.defaults.day.doV=2;} // 주간 이틀 순서 기본값을 C→A로
   for(const k in o.months){const md=o.months[k];for(const id in md.cells)md.cells[id]=md.cells[id].map(x=>x==='W'?'Y':x);md.d1=md.d1||{};md.leave=md.leave||{};md.prev=md.prev||{};md.mins=md.mins||{};}
-  return o;
+  fixHol(o);return o;
+}
+function fixHol(o){ // 노동절·제헌절이 빠진 채 저장된 달: 공휴일을 손대지 않았고 아직 근무를 넣지 않았으면 새 공휴일로 바꿈(이미 짠 근무표는 그대로)
+  const OLD={'2026-05':[5,24,25],'2026-07':[],'2027-05':[5,13],'2027-07':[]};
+  for(const k in OLD){const md=(o.months||{})[k];if(!md||!Array.isArray(md.hol)||md.hol.slice().sort((a,b)=>a-b).join()!==OLD[k].join())continue;
+    if(Object.values(md.cells||{}).some(c=>(c||[]).some(isWork)))continue;md.hol=defaultHolidays(+k.slice(0,4),+k.slice(5));}
 }
 function minFor(md,t,d){const o=md.mins[t.id];return (o&&o[d]!=null)?o[d]:t.min;}
 function shiftMin(md,t,s,d){ // s: 'N','A','B','C'
@@ -1689,7 +1695,7 @@ window.addEventListener('resize',()=>{clearTimeout(fitDsum.t);fitDsum.t=setTimeo
 function render(){
   const c=cal(),md=M(),v=validate();
   const nIssue=v.issues.length,byK=k=>v.issues.filter(i=>i.k===k).length;
-  const parts=[['근무일수','count'],['최소인원','min'],['연속초과','streak'],['연속 휴무','offrun'],['1일 근무','d1'],['연월차','leave'],['필휴초과','pil'],['역할','role'],['N 다음날 주간','rest'],['근무 횟수','target'],['최대 인원','max'],['신입 단독','newb'],['신입 겹침','newb2']].filter(([,k])=>byK(k)).map(([t,k])=>`${t} ${byK(k)}`);
+  const parts=[['근무일수','count'],['최소인원','min'],['연속초과','streak'],['연속 휴무','offrun'],['C 연속','crun'],['1일 근무','d1'],['연월차','leave'],['필휴초과','pil'],['역할','role'],['N 다음날 주간','rest'],['근무 횟수','target'],['최대 인원','max'],['신입 단독','newb'],['신입 겹침','newb2']].filter(([,k])=>byK(k)).map(([t,k])=>`${t} ${byK(k)}`);
   $('#kpis').innerHTML=
     `<div class="kpi"><b>${c.workdays}</b><span>기준 근무일수</span></div>`+
     `<div class="kpi"><b>${c.D-c.workdays}</b><span>1인 휴무일수</span></div>`+
