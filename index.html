@@ -108,7 +108,7 @@ button:disabled{opacity:.5;cursor:wait}
 .issues li.more{color:var(--muted)}
 .note{font-size:12.5px;color:var(--muted);margin:0}
 .note b{color:var(--fg);font-weight:600}
-.lvdates{width:140px}.nwtag{color:#f0b35a;font-weight:700}.mem .mlvd{width:88px}
+.lvdates{width:140px}.pil3{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pil3 label{display:inline-flex;align-items:center;gap:4px}.pil3 input{width:64px;text-align:center}.detpanel .wdgrid.mm,.rpop .wdgrid.mm{grid-template-columns:auto repeat(7,1fr);align-items:center}.wdgrid.mm em,.wdgrid.mm small{text-align:center}.wdgrid.mm em.we{color:var(--red)}.wdgrid.mm .rl{font-size:11.5px;color:var(--muted);white-space:nowrap}.nwtag{color:#f0b35a;font-weight:700}.mem .mlvd{width:88px}
 .banner .bnote{flex-basis:100%;order:2;color:var(--muted);font-size:12px}
 .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
@@ -282,7 +282,6 @@ body[data-view="home"] .savebtns{display:none}
 .pick em{font-style:normal;margin-top:auto;color:var(--accent);font-weight:700}
 .pick.pnight{background:linear-gradient(160deg,var(--surface) 55%,var(--accent-soft))}
 .pick.pday{background:linear-gradient(160deg,var(--surface) 55%,var(--shC))}
-a.pick{color:inherit;text-decoration:none}.pick.pbrand{background:linear-gradient(160deg,var(--surface) 55%,var(--surface2))}
 .modebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .modebar h2{margin:0;font-size:20px;flex:1}
 .modebar .seg{min-width:240px}
@@ -609,7 +608,6 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .loginmenu .lkakao{background:#FEE500;color:#191600;border-color:#FEE500;font-weight:700}
 .loginmenu .lgoogle{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700}
 .loginmenu a{font-size:12px;color:var(--muted)}
-.loginmenu .tlogin{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line2)}.loginmenu .tlogin input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface2);color:var(--fg)}.loginmenu .tlogin small{font-size:12px;color:var(--muted)}
 .acctbtns button{background:var(--accent-soft);color:var(--accent);border-color:rgba(217,190,133,.4);font-weight:600}
 .acctbtns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
 .memview{display:none;flex-direction:column;gap:14px}
@@ -744,8 +742,6 @@ table.mem input.madd{width:220px}
     <div class="picks">
       <button type="button" class="pick pnight" data-mode="night"><span class="pk"><b class="shN">N</b></span><strong>심야 근무표</strong><span class="pd">N 근무 · 연속 근무 최대 3일 · 역할(색) 배정</span><span class="pc" id="homeNight"></span><em>심야 근무표 작성하기 →</em></button>
       <button type="button" class="pick pday" data-mode="day"><span class="pk"><b class="shA">A</b><b class="shC">C</b></span><strong>주간 근무표</strong><span class="pd">A·C 근무(B 선택) · 이틀 근무 순서와 휴무 위치 · A·C 횟수</span><span class="pc" id="homeDay"></span><em>주간 근무표 작성하기 →</em></button>
-      <a class="pick pbrand" id="homeBrand" href="brand.html" hidden><span class="pk"><b>₩</b></span><strong>브랜드 매출계산</strong><span class="pd">매출조회 영수증 사진 → 조별 수량(보루)·MS 정리판 · KT&amp;G·JTI 양식 저장</span><em>브랜드 매출계산 열기 →</em></a>
-      <a class="pick pbrand" id="homeT1" href="t1.html" hidden><span class="pk"><b>T1</b></span><strong>T1 심야 매출</strong><span class="pd">점검표 사진 → 심야 전일·금일 매출 계산 → 보고문 복사 · 시험 중</span><em>T1 심야 매출 열기 →</em></a>
     </div>
     <p class="note">입력한 근무표는 이 브라우저에 저장돼요. 맨 위의 <b>근무짜</b>를 누르면 언제든 이 화면으로 돌아와요.<span id="cloudHomeNote" hidden> 맨 위 <b>👥 팀원정보</b>에서 근무자 이름·입사일·연차·필휴일을 한 번에 넣고, <b>☁ 내 저장함</b>에 저장하면 내 계정으로 다른 폰·PC에서도 이어서 쓸 수 있어요.</span></p>
   </section>
@@ -803,6 +799,10 @@ table.mem input.madd{width:220px}
         <button id="btnStop" type="button" hidden>중지</button>
         <input id="photoIn" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       </div>
+    </div>
+    <div class="addteam">
+      <div><b>추가팀 엑셀 불러오기</b><span class="note">지금 작성 중인 팀은 그대로 두고, 다른 팀의 엑셀 근무표를 그 아래에 팀으로 추가해요. 여러 팀이면 한 파일씩 차례로 불러오세요.</span></div>
+      <button id="btnXlsxAdd" type="button">+ 추가팀 엑셀 불러오기</button>
     </div>
     <div class="addteam">
       <div><b>추가팀 엑셀 불러오기</b><span class="note">지금 작성 중인 팀은 그대로 두고, 다른 팀의 엑셀 근무표를 그 아래에 팀으로 추가해요. 여러 팀이면 한 파일씩 차례로 불러오세요.</span></div>
@@ -899,7 +899,7 @@ table.mem input.madd{width:220px}
     <p class="memnote">· <b>필휴일</b>은 한 칸에 날짜 하나씩 숫자로 넣어요(기본 2칸, <b>+</b>로 최대 3칸). 넣으면 이번 달 근무표의 그 날짜가 필휴로 칠해지고, 칸을 비우면 그 필휴가 지워져요.<br>· <b>쓸 연월차</b>가 잔여 연차보다 많으면 칸이 <b style="color:#f3a95c">주황색</b>으로 표시되고, ‘팀원정보 저장’을 누를 때 그대로 쓸지 줄일지 고를 수 있어요.<br>· <b>잔여 연차</b>를 직접 고치면 ‘사용’ 일수가 그만큼 맞춰져요. 보유 일수는 입사일로 자동 계산되며, 회사 기준과 다르면 ‘보유’ 칸에 직접 넣어요.<br>· 팀 이름 옆 <b>심야/주간</b>을 누르면(두 번) 팀 파트를 바꿀 수 있어요. 이번 달부터 이미 배정된 근무 칸은 비워지니 근무표를 다시 만들어 주세요.<br>· <b>근무 횟수·세부 설정 일괄 적용</b>을 누르면 그 팀 근무자를 모두 골라 A·C 횟수, 요일별 최소 일수 같은 설정을 한 번에 넣어요.<br>· <b>1일 근무</b>는 이번 달 1일에 근무를 넣을지 정해요. 아래 작은 글씨의 <b>전월 연속</b>은 지난달 말일까지 끊기지 않고 이어서 근무한 일수예요(예: 지난달 29·30·31일 근무 → 3일, 30·31일 → 2일, 31일 휴무 → 0일). 3일이면 1일에 근무할 때 4일 연속이 돼서 자동으로 ‘불가’가 돼요. 전월 연속은 저장된 전월 근무표가 있으면 자동으로 넣어요. 선호 근무형태·역할·근무 횟수 같은 나머지 설정은 ‘세부 설정’에서 바꾸면 그대로 저장돼요.</p>
   </section>
 
-  <p class="note"><b>규칙</b> · 근무일수 = 그 달 평일 − 공휴일 · 연월차는 근무 1일로 계산 · 필휴는 휴무일 중 날짜를 지정하는 것(최대 3일) · 신입은 혼자 근무하지 않음(같은 팀·같은 근무에 신입이 아닌 사람이 함께), 신입은 한 근무에 1명씩(날짜별 최소 인원을 먼저 채우고, 그래도 불가피할 때만 겹침) · 연속 근무는 최대 3일(주간 C 근무는 휴무를 사이에 둬도 연속 2번까지), 주간은 ‘C→A→휴무’ 반복을 기본으로 짜고 인원·연월차 때문에 불가피할 때만 벗어남, 각자 고른 선호 근무형태(2일/3일)를 우선 · 연월차·필휴·휴무는 연속 근무를 끊음 · ‘1일 근무’ 체크를 끄면 그 사람은 1일에 근무가 배정되지 않음 · 전월 연속이 3일이면 1일 근무 체크가 자동으로 꺼짐<br>
+  <p class="note"><b>규칙</b> · 근무일수 = 그 달 평일 − 공휴일 · 연월차는 근무 1일로 계산 · 필휴는 휴무일 중 날짜를 지정하는 것(최대 3일) · 신입은 혼자 근무하지 않음(같은 팀·같은 근무에 신입이 아닌 사람이 함께), 신입은 한 근무에 1명씩(날짜별 최소 인원을 먼저 채우고, 그래도 불가피할 때만 겹침) · 연속 근무는 최대 3일(주간 C 근무는 휴무를 사이에 둬도 연속 2번까지) · 심야는 필휴·연월차 날짜·휴무 고정으로 지정하지 않으면 연속 휴무도 최대 2일, 주간은 ‘C→A→휴무’ 반복을 기본으로 짜고 인원·연월차 때문에 불가피할 때만 벗어남, 각자 고른 선호 근무형태(2일/3일)를 우선 · 연월차·필휴·휴무는 연속 근무를 끊음 · ‘1일 근무’ 체크를 끄면 그 사람은 1일에 근무가 배정되지 않음 · 전월 연속이 3일이면 1일 근무 체크가 자동으로 꺼짐<br>
   <b>주간</b> · 근무 파트: 심야(N만) / 주간(A·C, B는 선택) · 근무 횟수를 따로 정하지 않으면 사람마다 A와 C를 같은 횟수로 맞추고, 주간 근무일이 홀수라 꼭 1번 차이가 날 때는 전월에 A를 더 했으면 C를, C를 더 했으면 A를 하나 더 넣음 · ‘날짜별 인원 설정’ 표에서 N·A·B·C별 당일 최소·최대 인원을 정함(B 근무는 주간 근무자 중 ‘B 근무 넣기’를 고른 사람에게만 배정) · 주간 선호: 이틀 연속 근무 순서(A→C 또는 C→A)와 휴무를 붙일 위치(A 앞·뒤, C 앞·뒤) · N 다음날 A·B는 쉬는 시간이 부족해 배정하지 않고, N 다음날 C는 되도록 피함 · 칠하기의 A·B·C는 그 칸을 해당 근무로 고정<br>
   <b>사용법</b> · 이름 옆 ‘세부 설정’을 누르면 근무 파트·선호 근무형태·전월 연속·1일 근무·연월차·주간 선호·역할·근무 횟수를 한 창에서 정합니다 · 팀 이름·근무자 이름은 표에서 바로 고치고, 이름 옆 ×로 삭제, ‘+ 근무자 추가’·‘+ 팀(매장) 추가’ 칸에 입력 후 Enter로 추가합니다 · 칠하기 도구를 고르고 칸을 누르거나 끌어서 칠합니다(같은 것을 다시 누르면 지워짐) · ‘사용할 연월차 일수’ 칸에 일수를 넣고 ‘연월차 랜덤 넣기’를 누르면 날짜를 정하지 않은 일수만큼 무작위 날짜에 넣고 근무를 다시 배정합니다(빗금 칸, 다시 누르면 새로 뽑음) · 날짜 머리글을 누르면 공휴일을 켜고 끕니다 · 최소 인원 칸의 숫자를 날짜별로 바꿀 수 있습니다 · 입력 내용은 이 브라우저에 자동 보관됩니다</p>
 
@@ -997,6 +997,11 @@ const C_MAX=2; // 주간 C 근무는 연속 2번까지(휴무를 사이에 둬�
 function prevCOf(p){ // 저장된 전월 근무표 말일까지 이어진 C 근무 횟수(휴무는 건너뛰고, C가 아닌 근무에서 멈춤)
   const [py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)],pc=pmd&&pmd.cells&&pmd.cells[p.id];if(!pc)return 0;
   let n=0;for(let d=pc.length-1;d>=0;d--){const i=shiftIdx(pc[d]);if(i===3)n++;else if(i>=0)break;}return n;}
+const OFF_MAX=2; // 심야: 날짜를 지정한 휴무(필휴·연월차 날짜·휴무 고정·1일 근무 불가)가 아니면 연속 휴무는 최대 2일
+const offSet=(md,p,x,d)=>x==='P'||x==='Y'||x==='O'||(d===0&&md.d1[p.id]===false); // 사람이 직접 지정한 휴무인지
+function prevOffOf(p){ // 저장된 전월 근무표 말일까지 이어진, 따로 지정하지 않은 휴무 일수(전월 근무표가 없으면 0)
+  const [py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)],pc=pmd&&pmd.cells&&pmd.cells[p.id];if(!pc||!pc.some(isWork))return 0;
+  let n=0;for(let d=pc.length-1;d>=0&&!isWork(pc[d])&&pc[d]!=='P'&&pc[d]!=='Y'&&pc[d]!=='O';d--)n++;return n;}
 function prevAutoOf(p){ // 저장된 전월 근무표에서 계산한 전월 연속(없으면 null)
   const [py,pm]=prevYM(),pmd=S.months[mkOf(py,pm)],pc=pmd&&pmd.cells&&pmd.cells[p.id];
   return pc&&pc.some(x=>x)?trailingN(pc):null;
@@ -1149,6 +1154,12 @@ function validate(full){
     };
     for(let d=0;d<c.D;d++){if(isWork(cells[d])){if(inM===0)start=d;run++;inM++;}else{if(inM>0)close(d);run=0;inM=0;}}
     if(inM>0)close(c.D);
+    if(partOf(p)==='night'&&N+Dn>0){ // 심야: 따로 지정하지 않은 휴무가 OFF_MAX일을 넘게 이어짐
+      const pv=prevOffOf(p);let r=pv,ds=[];
+      const oClose=()=>{if(r>OFF_MAX&&ds.length){ds.forEach(k=>bad.add(k));const e=ds[ds.length-1];res.issues.push({k:'offrun',pid:p.id,d:e,from:ds[0],t:`${p.name}: 연속 휴무 ${r}일${r>ds.length?' (전월 포함)':''} ~${lbl(e)} / 최대 ${OFF_MAX}일`});}r=0;ds=[];};
+      for(let d=0;d<c.D;d++){if(isWork(cells[d])||offSet(md,p,cells[d],d))oClose();else{r++;ds.push(d);}}
+      oClose();
+    }
     { // C 근무 연속 C_MAX일 초과
       let cr=prevCOf(p),cin=0,cds=[];const cClose=()=>{if(cr>C_MAX){cds.forEach(k=>bad.add(k));const e=cds[cds.length-1];res.issues.push({k:'crun',pid:p.id,d:e,t:`${p.name}: C 근무 ${cr}번 연속(휴무 사이 포함)${cin<cr?' · 전월 포함':''} ~${lbl(e)}`});}};
       for(let d=0;d<c.D;d++){const i=shiftIdx(cells[d]);if(i===3){cr++;cin++;cds.push(d);}else if(i>=0){if(cin>0)cClose();cr=0;cin=0;cds=[];}}
@@ -1166,6 +1177,7 @@ function validate(full){
       if(tg.A!=null&&nA!==tg.A)res.issues.push({k:'target',pid:p.id,t:`${p.name}: A ${nA}일 / 목표 ${tg.A}일`});
       if(tg.C!=null&&nC!==tg.C)res.issues.push({k:'target',pid:p.id,t:`${p.name}: C ${nC}일 / 목표 ${tg.C}일`});
       if(tg.wd)for(const k in tg.wd)if(wc[k]<tg.wd[k])res.issues.push({k:'target',pid:p.id,t:`${p.name}: ${DOW[k]}요일 근무 ${wc[k]}일 / 최소 ${tg.wd[k]}일`});
+      if(tg.wdx)for(const k in tg.wdx)if(wc[k]>tg.wdx[k])res.issues.push({k:'target',pid:p.id,t:`${p.name}: ${DOW[k]}요일 근무 ${wc[k]}일 / 최대 ${tg.wdx[k]}일`});
     }
     res.people[p.id]={N,Dn,Y,P,work,ok,bad};
   }
@@ -1220,10 +1232,15 @@ function placeLeave(){
       const wd=((md.targets[p.id]||{}).wd)||{},dw=d=>new Date(S.year,S.month-1,d+1).getDay();
       cand.sort((a,b)=>((wd[dw(a)]||0)>0)-((wd[dw(b)]||0)>0));
     }
-    cand.slice(0,k).forEach(d=>{cells[d]='y';});
+    if(partOf(p)==='night'){ // 심야: 랜덤 연월차끼리(또는 필휴와) 붙어서 연속 휴무가 OFF_MAX일을 넘지 않게. 자리가 모자라면 나머지는 그냥 넣음
+      const off=d=>{const x=cells[d];return x==='y'||x==='Y'||x==='P'||x==='O';};let left=k;
+      for(const d of cand){if(!left)break;let a=d,b=d;while(a>0&&off(a-1))a--;while(b<cells.length-1&&off(b+1))b++;if(b-a+1<=OFF_MAX){cells[d]='y';left--;}}
+      for(const d of cand){if(!left)break;if(cells[d]!=='y'){cells[d]='y';left--;}}
+    }else cand.slice(0,k).forEach(d=>{cells[d]='y';});
   }
   return short;
 }
+const pilDates=(md,p)=>(md.cells[p.id]||[]).map((x,i)=>x==='P'?i+1:0).filter(Boolean); // 이번 달 필휴 날짜
 const leaveDates=(md,p)=>md.cells[p.id].map((x,i)=>x==='Y'?i+1:0).filter(Boolean); // 날짜를 직접 정한 연월차
 function setLeaveDates(p,txt){ // "3, 15" → 이번 달 연월차 날짜 고정. 일수보다 적으면 나머지는 실행 때 랜덤
   const md=M(),D=md.cells[p.id].length,nums=[...new Set((String(txt).match(/\d+/g)||[]).map(Number))];
@@ -1279,8 +1296,8 @@ function fitRatio(vals,total,caps){ // vals 비율을 최대한 지키면서 합
 }
 function targetsOf(md,p,raw){ // 그 달의 목표. 연월차로 근무할 날이 바뀌면 처음 넣은 비율대로 자동으로 맞춤(raw=true면 입력값 그대로)
   const t=(md.targets||{})[p.id]||{},day=partOf(p)==='day';
-  let A=day&&t.A!=null?t.A:null,C=day&&t.C!=null?t.C:null,wd=t.wd&&Object.keys(t.wd).length?{...t.wd}:null;
-  if(raw)return {A,C,wd};
+  let A=day&&t.A!=null?t.A:null,C=day&&t.C!=null?t.C:null,wd=t.wd&&Object.keys(t.wd).length?{...t.wd}:null;const wdx=t.wdx&&Object.keys(t.wdx).length?{...t.wdx}:null;
+  if(raw)return {A,C,wd,wdx};
   const c=cal(),X=needDays(md,p,c),useB=day&&useBOf(p);let adj=false;
   if(A!=null&&C!=null){ // A·C 둘 다 정했으면 A:C 비율을 지키며 근무할 날에 맞춤
     let tot=A+C;
@@ -1290,14 +1307,46 @@ function targetsOf(md,p,raw){ // 그 달의 목표. 연월차로 근무할 날�
   if(wd){ // 요일별: 그 요일에 실제로 근무할 수 있는 날(연월차·필휴·휴무 고정 제외) 안에서, 합계가 근무할 날을 넘지 않게 비율대로
     const avail=[0,0,0,0,0,0,0],cells=md.cells[p.id]||[];
     for(let d=0;d<c.D;d++){const x=cells[d];if(isLeave(x)||x==='P'||x==='O'||(d===0&&md.d1[p.id]===false))continue;avail[c.days[d].w]++;}
-    const caps={};let sum=0,capU=0;for(const k in wd){caps[k]=avail[k];sum+=wd[k];}
+    const caps={};let sum=0,capU=0;for(const k in wd){caps[k]=wdx&&wdx[k]!=null?Math.min(avail[k],wdx[k]):avail[k];sum+=wd[k];}
     for(let k=0;k<7;k++)if(wd[k]==null)capU+=avail[k];
     const capS=Object.keys(caps).reduce((a,k)=>a+caps[k],0);
     const tot=Math.min(sum,X,capS); // 최소값이라 모자랄 때 늘리지는 않음
     const over=Object.keys(wd).some(k=>wd[k]>caps[k]);
     if(tot!==sum||over){wd=fitRatio(wd,tot,caps);adj=true;}
   }
-  return {A,C,wd,adj};
+  return {A,C,wd,wdx,adj};
+}
+function wdMaxRoom(md,p){ // 요일별 최대와 연속 근무 3일 제한을 지키면서 근무할 수 있는 가장 많은 날 수(최대를 정하지 않았으면 null)
+  const mx=((md.targets||{})[p.id]||{}).wdx;if(!mx||!Object.keys(mx).length)return null;
+  const cells=md.cells[p.id]||[],ok=cells.map((x,d)=>!(x==='Y'||x==='P'||x==='O'||(d===0&&md.d1[p.id]===false))),dw=cells.map((x,d)=>new Date(S.year,S.month-1,d+1).getDay());
+  const av=[0,0,0,0,0,0,0];ok.forEach((o,d)=>{if(o)av[dw[d]]++;});
+  const simple=av.reduce((a,n,k)=>a+(mx[k]!=null?Math.min(n,mx[k]):n),0);
+  const cap=[0,1,2,3,4,5,6].filter(k=>mx[k]!=null&&mx[k]<av[k]);if(cap.length>4)return simple; // 경우의 수가 너무 많으면 간단히만 계산
+  let st=new Map([[Math.min(3,+(md.prev[p.id]||0))+'|'+cap.map(()=>0).join(','),0]]); // 상태: 이어진 근무일 | 최대를 정한 요일마다 쓴 일수 → 근무한 날 수
+  ok.forEach((o,d)=>{const nx=new Map(),put=(k,v)=>{if(!(nx.get(k)>=v))nx.set(k,v);};
+    st.forEach((v,key)=>{const [r,u]=key.split('|');put('0|'+u,v);if(!o||+r>=3)return;
+      const c=cap.indexOf(dw[d]);if(c<0){put((+r+1)+'|'+u,v+1);return;}
+      const a=u.split(',').map(Number);if(a[c]>=mx[dw[d]])return;a[c]++;put((+r+1)+'|'+a.join(','),v+1);});
+    st=nx;});
+  return Math.max(0,...st.values());
+}
+function wdTags(t){ // 요일별 최소·최대를 짧게: 토≥1, 토≤2, 토 1~2, 토=2 (월요일부터)
+  const a=t.wd||{},b=t.wdx||{};
+  return [1,2,3,4,5,6,0].filter(k=>a[k]!=null||b[k]!=null).map(k=>a[k]!=null&&b[k]!=null?(a[k]===b[k]?`${DOW[k]}=${a[k]}`:`${DOW[k]} ${a[k]}~${b[k]}`):a[k]!=null?`${DOW[k]}≥${a[k]}`:`${DOW[k]}≤${b[k]}`);
+}
+function setWdMax(t,k,blank,n,occ){ // 요일별 최대 일수 넣기. 최소보다 작으면 최소도 같이 낮춤. 돌려주는 값: 안내 문구
+  t.wdx=t.wdx||{};let msg='';
+  if(blank)delete t.wdx[k];
+  else{
+    const v=Math.max(0,Math.min(occ[k],n));if(v!==n)msg=`${DOW[k]}요일은 이번 달에 ${occ[k]}일이라 0~${occ[k]}일 사이로만 넣을 수 있어요`;
+    t.wdx[k]=v;if(t.wd&&t.wd[k]>v){t.wd[k]=v;msg=`${DOW[k]}요일 최소가 최대보다 커서 최소도 ${v}일로 낮췄어요`;}
+  }
+  if(!Object.keys(t.wdx).length)delete t.wdx;
+  return msg;
+}
+function liftWdMax(t,k){ // 최소를 최대보다 크게 넣으면 최대를 같이 올림
+  if(t.wd&&t.wdx&&t.wd[k]!=null&&t.wdx[k]!=null&&t.wdx[k]<t.wd[k]){t.wdx[k]=t.wd[k];return `${DOW[k]}요일 최대도 ${t.wd[k]}일로 올렸어요`;}
+  return '';
 }
 function leaveDays(md,p){const lv=md.leave[p.id];return lv!=null?lv:md.cells[p.id].filter(isLeave).length;}
 function needDays(md,p,c){return Math.max(0,c.workdays-leaveDays(md,p));} // 이번 달 실제로 근무해야 하는 날
@@ -1321,7 +1370,7 @@ function autoAC(md,p){ // A·C 횟수를 정하지 않았을 때 자동으로 �
 function cntSummary(md,p){
   const t=targetsOf(md,p),parts=[];
   if(t.A!=null)parts.push('A'+t.A);if(t.C!=null)parts.push('C'+t.C);
-  if(t.wd)Object.keys(t.wd).sort().forEach(k=>parts.push(DOW[k]+'≥'+t.wd[k]));
+  parts.push(...wdTags(t));
   if(t.A==null&&t.C==null){const a=autoAC(md,p);if(a)parts.unshift(`<i class="rs-auto">A${a.A} C${a.C}${a.odd?' +1':''}</i>`);}
   return parts.length?`<span class="cnts">${parts.join(' ')}</span>`:'<span class="rs-auto">자동</span>';
 }
@@ -1377,7 +1426,8 @@ function solve(){
     return {k,p,w,fixed,free,need,warn,pref:prefOf(p),prev:Math.min(+(md.prev[p.id]||0),6),prevC:Math.min(prevCOf(p),6),t:tIdx.get(p.team),
       allowed:allowedShifts(p,t,md,D),order:dayOrderOf(p)==='AC'?[1,3]:[3,1],
       offX:off?(off[0]==='A'?1:3):-1,offBefore:off.endsWith('before'),wf:[],of:[],
-      bMax:(useBOf(p)&&p.bMax!=null)?p.bMax:-1,tg:targetsOf(md,p),acBias:acBiasOf(p),nw:!!p.newbie};
+      bMax:(useBOf(p)&&p.bMax!=null)?p.bMax:-1,tg:targetsOf(md,p),acBias:acBiasOf(p),nw:!!p.newbie,
+      offs:partOf(p)==='night'?cells.map((x,d)=>offSet(md,p,x,d)):null,prevOff:prevOffOf(p)};
   });
   { // 전월 기록이 없거나 A·C가 같았던 사람: 남는 1일을 A·C 반반으로(무작위로 섞어 절반은 A, 절반은 C)
     const und=persons.filter(o=>!o.acBias);shuffle(und);const st=Math.random()<0.5?1:-1;und.forEach((o,i)=>{o.acBias=i%2?-st:st;});
@@ -1432,6 +1482,13 @@ function solve(){
     }
     if(inM>0)closeRun(D);
     if(off>=4)cst+=8*(off-3);
+    if(o.offs){ // 심야 연속 휴무: 지정하지 않은 휴무만으로 OFF_MAX일 초과는 금지, 지정한 휴무에 붙어서 길어지는 것도 되도록 피함
+      let a=o.prevOff,R=a,au=a;
+      for(let d=0;d<=D;d++){
+        if(d<D&&w[d]<0){R++;if(o.offs[d])a=0;else{au++;if(++a>OFF_MAX)cst+=3000;}}
+        else{if(R>OFF_MAX&&au)cst+=300*Math.min(au,R-OFF_MAX);R=au=a=0;}
+      }
+    }
     if(o.bMax>=0){ // B 근무 최대 일수
       let nB=0;for(let d=0;d<D;d++)if(w[d]===2)nB++;
       if(nB>o.bMax)cst+=500*(nB-o.bMax);
@@ -1443,12 +1500,13 @@ function solve(){
       if((nA+nC)%2===0)cst+=150*Math.abs(df);
       else{const want=o.acBias;cst+=want?150*Math.abs(df-want):150*(Math.abs(df)-1);} // 홀수면 1차이는 피할 수 없음: 전월에 적게 한 쪽을 하나 더
     }
-    if(tg.A!=null||tg.C!=null||tg.wd){ // 사람별 근무 횟수 목표: A·C 횟수, 요일별 근무 일수
+    if(tg.A!=null||tg.C!=null||tg.wd||tg.wdx){ // 사람별 근무 횟수 목표: A·C 횟수, 요일별 근무 일수
       let nA=0,nC=0;const wc=[0,0,0,0,0,0,0];
       for(let d=0;d<D;d++){const s=w[d];if(s<0)continue;if(s===1)nA++;else if(s===3)nC++;wc[dowOf[d]]++;}
       if(tg.A!=null)cst+=300*Math.abs(nA-tg.A);
       if(tg.C!=null)cst+=300*Math.abs(nC-tg.C);
       if(tg.wd)for(let k=0;k<7;k++)if(tg.wd[k]!=null&&wc[k]<tg.wd[k])cst+=300*(tg.wd[k]-wc[k]); // 요일별 일수는 최소값
+      if(tg.wdx)for(let k=0;k<7;k++)if(tg.wdx[k]!=null&&wc[k]>tg.wdx[k])cst+=300*(wc[k]-tg.wdx[k]); // 요일별 최대값
     }
     return cst;
   }
@@ -1634,14 +1692,14 @@ window.addEventListener('resize',()=>{clearTimeout(fitDsum.t);fitDsum.t=setTimeo
 function render(){
   const c=cal(),md=M(),v=validate();
   const nIssue=v.issues.length,byK=k=>v.issues.filter(i=>i.k===k).length;
-  const parts=[['근무일수','count'],['최소인원','min'],['연속초과','streak'],['1일 근무','d1'],['연월차','leave'],['필휴초과','pil'],['역할','role'],['N 다음날 주간','rest'],['근무 횟수','target'],['최대 인원','max'],['신입 단독','newb'],['신입 겹침','newb2']].filter(([,k])=>byK(k)).map(([t,k])=>`${t} ${byK(k)}`);
+  const parts=[['근무일수','count'],['최소인원','min'],['연속초과','streak'],['연속 휴무','offrun'],['1일 근무','d1'],['연월차','leave'],['필휴초과','pil'],['역할','role'],['N 다음날 주간','rest'],['근무 횟수','target'],['최대 인원','max'],['신입 단독','newb'],['신입 겹침','newb2']].filter(([,k])=>byK(k)).map(([t,k])=>`${t} ${byK(k)}`);
   $('#kpis').innerHTML=
     `<div class="kpi"><b>${c.workdays}</b><span>기준 근무일수</span></div>`+
     `<div class="kpi"><b>${c.D-c.workdays}</b><span>1인 휴무일수</span></div>`+
     `<div class="kpi"><b>${S.people.filter(inMode).length}</b><span>근무자</span></div>`+
     `<div class="kpi"><b>${v.singles}</b><span>1일 근무 덩어리</span></div>`+
     (!ranNow()?`<span class="chip">‘근무표 만들기 실행’을 누르면 규칙을 확인해요</span>`:nIssue?`<span class="chip bad">확인 필요 ${nIssue}건 · ${parts.join(' · ')}</span>`:`<span class="chip ok">모든 규칙 충족</span>`);
-  const order={streak:0,rest:1,newb:1,crun:1,newb2:7,d1:2,count:3,leave:4,pil:5,target:6,min:7,max:8,role:9};
+  const order={streak:0,offrun:1,rest:1,newb:1,crun:1,newb2:7,d1:2,count:3,leave:4,pil:5,target:6,min:7,max:8,role:9};
   const list=v.issues.slice().sort((a,b)=>order[a.k]-order[b.k]);
   lastIssues=list;
   const shown=issuesAll?list:list.slice(0,12);
@@ -1709,7 +1767,7 @@ function renderSum(md,c){ // 근무표를 만든 뒤: 근무자별 조별 근무
   });
   keepX(el,'.sumscroll',()=>{el.innerHTML=`<div class="sumhd"><h2>근무자별 근무일수 요약</h2><span class="note">${S.month}월 · ${day?'A·B·C':'N'} 조별로 실제 들어간 날 수예요. 작은 숫자는 목표(근무할 날·정한 횟수), 빨간 칸은 목표와 다른 곳이에요.</span></div>`+
     `<div class="sumscroll"><table class="sumt"><thead><tr><th>이름</th>${cols.map(k=>`<th><b class="sh${k}">${k}</b></th>`).join('')}<th>근무 합계</th><th>연월차</th><th>필휴</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`+
-    `<p class="sumtip">✎ 근무일수를 바꾸고 싶으면 그 사람의 <b>‘세부 설정’</b>에서 A·C 횟수나 요일별 최소 일수, 연월차 일수를 조정한 뒤 <b>‘근무표 만들기 실행’</b>을 다시 눌러 주세요.</p>`;});
+    `<p class="sumtip">✎ 근무일수를 바꾸고 싶으면 그 사람의 <b>‘세부 설정’</b>에서 A·C 횟수나 요일별 최소·최대 일수, 연월차 일수를 조정한 뒤 <b>‘근무표 만들기 실행’</b>을 다시 눌러 주세요.</p>`;});
 }
 $('#sumPanel').addEventListener('click',e=>{const b=e.target.closest('button[data-det]');if(b)openDet(b.dataset.det);});
 function renderBoard(boards,v,md,c){ // 날짜별 인원 설정: 전체 적용 + 날짜별 개별 지정, 최소·최대
@@ -2004,12 +2062,13 @@ function detSummary(md,p){
   if(p.newbie)tags.unshift('<b class="nwtag">신입</b>');
   if(pv)tags.push('전월'+pv);
   if(md.d1[p.id]===false)tags.push('1일✕');
+  {const pl=pilDates(md,p);if(pl.length)tags.push('필휴'+pl.join('·'));}
   if(md.leave[p.id]!=null)tags.push('연월'+md.leave[p.id]);
   if(day){tags.push(dayOrderOf(p)==='AC'?'A→C':'C→A');if(useBOf(p))tags.push(p.bMax!=null?'B≤'+p.bMax:'+B');}
   const f=fixedRole(p);if(f){const ro=roleById(f);tags.push(`<i class="rt fix" style="--c:${ro.color};--t:${textOn(ro.color)}">고</i>`);}
   const no=S.roles.filter(r=>ruleOf(p,r.id)==='no').length;if(no&&!roleOff(p))tags.push('역할✕'+no);
   if(t.A!=null)tags.push('A'+t.A);if(t.C!=null)tags.push('C'+t.C);
-  if(t.wd)Object.keys(t.wd).sort().forEach(k=>tags.push(DOW[k]+'≥'+t.wd[k]));
+  tags.push(...wdTags(t));
   return `<span class="dsum">${tags.map(x=>`<em>${x}</em>`).join('')}</span><span class="dgo">설정 ›</span>`; // 한 줄로만 보이고, 넘치면 끝을 흐리게(fitDsum) + 마우스를 올리면 전체
 }
 function acInputs(md,p,X,t){
@@ -2018,9 +2077,21 @@ function acInputs(md,p,X,t){
     `<label><b class="shC">C</b><input type="number" id="cntC" min="0" max="${X}" value="${f('C')}" placeholder="자동"${au?' class="autov"':''}>일</label>`+
     (au?`<em class="autotag">${au.why}</em>`:(t.A==null&&t.C==null?'<em class="autotag">자동 · B 근무를 넣는 사람은 근무표를 만들면 A·C 횟수가 정해져요(A와 C는 같게)</em>':'<em class="autotag own">직접 정함</em>'));
 }
-function wdInput(md,p,k,wd,occ){ // 요일별 최소 근무 일수 칸: 직접 정하지 않았으면 지금 근무표에 들어간 일수(없으면 0)를 흐리게
-  const own=wd[k]!=null,ac=own?null:actualCnt(md,p),val=own?wd[k]:(ac?ac.wd[k]:0);
-  return `<label class="${k===0||k===6?'we':''}"><em>${DOW[k]}</em><input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${val}"${own?'':' class="autov"'} title="${own?'직접 정함':'자동'}"><small>${own?'직접':'자동'} · 최대 ${occ[k]}</small></label>`;
+function wdGrid(occ,minCell,maxCell){ // 요일별 최소·최대 근무 일수 표: 윗줄 최소, 아랫줄 최대
+  const ks=[1,2,3,4,5,6,0];
+  return `<div class="wdgrid mm"><span></span>${ks.map(k=>`<em class="${k===0||k===6?'we':''}">${DOW[k]}</em>`).join('')}<span class="rl">최소</span>${ks.map(minCell).join('')}<span class="rl">최대</span>${ks.map(maxCell).join('')}<span class="rl">이달</span>${ks.map(k=>`<small>${occ[k]}일</small>`).join('')}</div>`;
+}
+function wdInputs(md,p,t,occ){ // 최소: 직접 정하지 않았으면 지금 근무표에 들어간 일수(없으면 0)를 흐리게 · 최대: 비우면 제한 없음
+  const wd=t.wd||{},wx=t.wdx||{},ac=actualCnt(md,p);
+  return wdGrid(occ,k=>{const own=wd[k]!=null;return `<input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${own?wd[k]:(ac&&wx[k]==null?ac.wd[k]:0)}"${own?'':' class="autov"'} title="${own?'직접 정함':'자동'}" aria-label="${DOW[k]}요일 최소 근무 일수">`;},
+    k=>`<input type="number" data-wdx="${k}" min="0" max="${occ[k]}" value="${wx[k]!=null?wx[k]:''}" placeholder="-" title="${wx[k]!=null?'직접 정함':'제한 없음'}" aria-label="${DOW[k]}요일 최대 근무 일수">`);
+}
+const wdHead=(md,p)=>`요일별 근무 일수 (최소: 그 요일에 적어도 이만큼 · 최대: 이보다 많이 넣지 않음, 비우면 제한 없음 · 흐린 숫자는 자동 = ${actualCnt(md,p)?'지금 근무표에 들어간 일수':'최소 없음(0)'})`;
+function wdMsgs(md,p,e,X){ // 요일별 최대 안내와, 최대가 너무 작아 근무할 날을 못 채울 때의 경고
+  const out={msg:[],bad:false},room=wdMaxRoom(md,p);if(room==null)return out;
+  if(room<X){out.bad=true;out.msg.push(`요일별 최대와 연속 근무 3일 제한을 다 지키면 ${room}일까지만 근무할 수 있어서 근무할 날 ${X}일을 채울 수 없어요. 최대를 늘려 주세요`);}
+  else out.msg.push('요일별 최대 '+[1,2,3,4,5,6,0].filter(k=>e.wdx&&e.wdx[k]!=null).map(k=>`${DOW[k]} ${e.wdx[k]}일`).join('·')+'까지');
+  return out;
 }
 let detPid=null;
 function cntBodyHTML(p,md,c){
@@ -2029,6 +2100,7 @@ function cntBodyHTML(p,md,c){
   if(day&&e.A!=null&&e.C!=null&&useB){const b=X-e.A-e.C;msg.push(`나머지 ${b}일은 B`);}
   const wd=t.wd||{},keys=Object.keys(wd);
   if(keys.length&&e.wd){const sum=Object.keys(e.wd).reduce((a,k)=>a+e.wd[k],0);msg.push(`요일별 최소 합계 ${sum}일 · 나머지 ${X-sum}일은 아무 요일에나`);}
+  {const w=wdMsgs(md,p,e,X);msg.push(...w.msg);if(w.bad)bad=true;}
   if(e.adj){
     const parts=[];if(e.A!=null)parts.push('A '+e.A+'일');if(e.C!=null)parts.push('C '+e.C+'일');if(e.wd)Object.keys(e.wd).forEach(k=>parts.push(DOW[k]+' 최소 '+e.wd[k]+'일'));
     msg.unshift(`근무할 날(${X}일)에 맞춰 처음 넣은 비율대로 ${parts.join('·')}로 맞춰 짜요`);
@@ -2036,11 +2108,9 @@ function cntBodyHTML(p,md,c){
   return `<p class="cntx">이번 달 근무할 날 <b>${X}일</b><span>기준 근무일수 ${c.workdays}일 − 연월차 ${L}일</span></p>`+
     (day?`<div class="drow2"><span>근무 형태별 횟수 (A + C${useB?' + B':''} = ${X}일)</span><div class="acrow">`+
       acInputs(md,p,X,t)+`</div></div>`:'')+
-    `<div class="drow2"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 자동이면 흐린 숫자는 ${actualCnt(md,p)?'지금 근무표에 들어간 일수':'최소 없음(0)'})</span><div class="wdgrid">`+
-      [1,2,3,4,5,6,0].map(k=>wdInput(md,p,k,wd,occ)).join('')+
-    `</div></div>`+
+    `<div class="drow2"><span>${wdHead(md,p)}</span>`+wdInputs(md,p,t,occ)+`</div>`+
     `<p class="note cntmsg${bad?' bad':''}">${msg.length?esc(msg.join(' · ')):'숫자를 넣으면 근무표 만들기 실행 때 그 횟수에 맞춰 짭니다. 최대값을 넘거나 합계가 맞지 않게는 넣을 수 없어요.'}</p>`+
-    `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 최소 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div>`;
+    `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div>`;
 }
 function leaveSecHTML(p,md){
   const lc=leaveCalc(p),auto=lc?Math.round((lc.y+lc.w)*10)/10:null,own=p.leaveOwn,have=leaveHave(p),used=+(p.leaveUsed||0),L=leaveDays(md,p);
@@ -2068,8 +2138,10 @@ function drawDet(){
     `<section><h4>전월 연속 근무 <small>지난달 말일까지 이어진 근무일</small></h4>${segEq('data-dprev',['0','1','2','3','4','5','6'].map(k=>[k,k]),String(pv))}<p class="note">저장된 전월 근무표가 없어서 직접 넣어요.</p><p class="note pvex"><b>예시</b> · 지난달 29·30·31일에 이어서 근무했다면 <b>3일</b>, 30·31일만 근무했다면 <b>2일</b>, 31일에 쉬었다면 <b>0일</b>이에요. 연속 근무는 최대 3일이라, 3일이면 이번 달 1일에 근무할 때 4일 연속이 돼서 ‘1일 근무’가 자동으로 ‘불가’가 돼요.</p></section>`)+
     `<section><h4>신입</h4>${segEq('data-dnew',[['no','아님'],['yes','신입']],p.newbie?'yes':'no')}<p class="note">신입은 혼자 근무하지 않아요. 근무하는 날에는 같은 팀에서 <b>신입이 아닌 사람</b>이 같은 근무(N·A·B·C)에 꼭 함께 들어가요. 또 신입은 한 근무에 <b>1명씩만</b> 들어가요. 다만 그날 정한 <b>최소 인원(N·A·B·C)</b>을 채우는 게 먼저라, 최소 인원을 채우려면 어쩔 수 없을 때만 겹쳐요.</p></section>`+
     `<section><h4>1일 근무</h4>${segEq('data-dd1',[['yes','가능'],['no','불가']],d1?'yes':'no')}${pv>=3?'<p class="note">전월 연속이 3일이라 1일에 근무하면 4일 연속이 돼요</p>':''}</section>`+
+    `<section><h4>필휴일 <small>${S.month}월 · 최대 3일</small></h4><div class="pil3">${[0,1,2].map(j=>`<label><input type="number" inputmode="numeric" data-dpil="${j}" min="1" max="${c.D}" value="${pilDates(md,p)[j]||''}" placeholder="-" aria-label="${esc(p.name)} ${S.month}월 필휴일 ${j+1}">일</label>`).join('')}</div>`+
+      `<p class="note">한 칸에 날짜 하나씩 숫자로 넣어요. 넣은 날은 근무표에 필휴로 칠해지고, 칸을 비우면 지워져요. 팀원정보의 필휴일과 같은 값이에요.</p></section>`+
     `<section><h4>사용할 연월차 일수</h4><label class="inl"><input type="number" id="detLeave" min="0" max="${c.workdays}" value="${lv==null?'':lv}" placeholder="-">일</label>`+
-      `<div class="drow2"><span>연월차 날짜 <small>쉼표로 여러 날</small></span><input type="text" id="detLeaveDates" class="lvdates" inputmode="numeric" value="${leaveDates(md,p).join(', ')}" placeholder="예: 3, 15" aria-label="${esc(p.name)} ${S.month}월 연월차 날짜"></div>`+
+      `<div class="drow2"><span>연월차 날짜 <small>쉼표로 여러 날</small></span><input type="text" id="detLeaveDates" class="lvdates" value="${leaveDates(md,p).join(', ')}" placeholder="예: 3, 15" aria-label="${esc(p.name)} ${S.month}월 연월차 날짜"></div>`+
       `<p class="note">날짜를 넣으면 그날에 연월차를 고정해요. 날짜를 비우거나 일수보다 적게 넣으면, 남은 일수는 근무표 만들기 실행 때 <b>랜덤 날짜</b>에 넣어요. 일수를 비우면 정한 날짜(직접 칠한 칸)만 써요.</p></section>`+
     leaveSecHTML(p,md)+
     (day?`<section><h4>주간 선호 근무형태</h4>`+
@@ -2135,8 +2207,8 @@ function detClickOne(b,p,md,ctx){ // 세부 설정 버튼 하나를 한 사람�
     p.roleRule[b.dataset.rid]=b.dataset.rr;ctx.roles=2;return '';
   }
   if(b.id==='cntClear'){delete md.targets[p.id];return '근무 횟수를 모두 자동으로 되돌렸어요';}
-  if(b.id==='cntClearAC'||b.id==='cntClearWd'){const t=md.targets[p.id];if(t){if(b.id==='cntClearAC'){delete t.A;delete t.C;}else delete t.wd;if(!Object.keys(t).length)delete md.targets[p.id];}
-    return b.id==='cntClearAC'?'근무 형태별 횟수를 자동으로 되돌렸어요':'요일별 최소 근무 일수를 자동으로 되돌렸어요';}
+  if(b.id==='cntClearAC'||b.id==='cntClearWd'){const t=md.targets[p.id];if(t){if(b.id==='cntClearAC'){delete t.A;delete t.C;}else{delete t.wd;delete t.wdx;}if(!Object.keys(t).length)delete md.targets[p.id];}
+    return b.id==='cntClearAC'?'근무 형태별 횟수를 자동으로 되돌렸어요':'요일별 근무 일수를 자동으로 되돌렸어요';}
   if(b.dataset.lbasis){S.leaveBasis=b.dataset.lbasis;return '연월차 계산 기준을 바꿨어요(모든 근무자에게 적용)';}
   if(b.id==='leaveOwnClear'){delete p.leaveOwn;return '보유 연월차를 자동 계산으로 되돌렸어요';}
 }
@@ -2144,10 +2216,11 @@ function detChangeOne(el,p,md,c){ // 세부 설정 숫자 칸 하나를 한 사�
   const n=parseInt(el.value,10),blank=el.value.trim()===''||isNaN(n);let msg='';
   if(el.id==='detHire'){if(parseYMD(el.value))p.hire=el.value;else delete p.hire;return '';}
   if(el.id==='detLeaveOwn'||el.id==='detLeaveUsed'){const f=parseFloat(el.value),k=el.id==='detLeaveOwn'?'leaveOwn':'leaveUsed';if(el.value.trim()===''||isNaN(f))delete p[k];else p[k]=Math.max(0,Math.min(60,Math.round(f*2)/2));return '';}
+  if(el.dataset.dpil!=null){const v=[...$('#detPanel').querySelectorAll('[data-dpil]')].map(x=>x.value.trim()).filter(Boolean);return setPil(p,v.join(' '));}
   if(el.id==='detLeaveDates')return setLeaveDates(p,el.value);
   if(el.id==='detLeave'){if(blank)delete md.leave[p.id];else md.leave[p.id]=Math.max(0,Math.min(c.workdays,n));return '';}
   if(el.id==='bMaxIn'){if(blank)delete p.bMax;else p.bMax=Math.max(0,Math.min(31,n));return '';}
-  if(el.id!=='cntA'&&el.id!=='cntC'&&el.dataset.wd==null)return undefined;
+  if(el.id!=='cntA'&&el.id!=='cntC'&&el.dataset.wd==null&&el.dataset.wdx==null)return undefined;
   const X=needDays(md,p,c),useB=useBOf(p),occ=weekdayOcc(),t=md.targets[p.id]=md.targets[p.id]||{};
   if(el.id==='cntA'||el.id==='cntC'){
     const me=el.id==='cntA'?'A':'C',other=me==='A'?'C':'A';
@@ -2161,14 +2234,15 @@ function detChangeOne(el,p,md,c){ // 세부 설정 숫자 칸 하나를 한 사�
         if(n!==t[me])msg=`${me}는 0~${X}일 사이로만 넣을 수 있어요`;
       }
     }
-  }else{
+  }else if(el.dataset.wdx!=null)msg=setWdMax(t,el.dataset.wdx,blank,n,occ);
+  else{
     const k=el.dataset.wd;t.wd=t.wd||{};
     if(blank)delete t.wd[k];
     else{
       let val=Math.max(0,Math.min(occ[k],n));
       const others=Object.keys(t.wd).filter(x=>x!==k).reduce((a,x)=>a+t.wd[x],0);
       if(!detBulk){if(others+val>X)val=Math.max(0,X-others);if(val!==n)msg=`${DOW[k]}요일은 0~${Math.min(occ[k],Math.max(0,X-others))}일 사이로만 넣을 수 있어요`;}
-      t.wd[k]=val;
+      t.wd[k]=val;msg=[msg,liftWdMax(t,k)].filter(Boolean).join(' · ');
     }
     if(!Object.keys(t.wd).length)delete t.wd;
   }
@@ -2195,7 +2269,7 @@ function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그
   const num=(id,f,max,ph)=>{const v=com(f);return `<input type="number" id="${id}" min="0" max="${max}" value="${v==null?'':v}" placeholder="${v===undefined&&sel.length>1?'제각각':ph}">`;};
   const teams=S.teams.filter(t=>L_.some(p=>p.team===t.id));
   const minX=sel.length?Math.min(...sel.map(p=>needDays(md,p,c))):c.workdays,maxX=sel.length?Math.max(...sel.map(p=>needDays(md,p,c))):c.workdays,occ=weekdayOcc();
-  const tv=(p,k)=>{const t=md.targets[p.id]||{};return t[k]!=null?t[k]:null;},wv=(p,k)=>{const t=md.targets[p.id]||{};return t.wd&&t.wd[k]!=null?t.wd[k]:null;};
+  const tv=(p,k)=>{const t=md.targets[p.id]||{};return t[k]!=null?t[k]:null;};
   const anyB=day&&sel.some(useBOf);
   pan.innerHTML=
     `<header class="dhd"><div><small>${mode==='home'?'전체 팀':PART_TXT[mode]} · ${sel.length}명 선택</small><h3>세부 설정 일괄 변경</h3></div>`+
@@ -2220,13 +2294,13 @@ function drawBulk(){ // 일괄 설정: 고른 사람 모두 같은 값이면 그
       (sel.length&&sel.every(roleOff)?'':`<p class="note">고정: 근무하는 날마다 이 역할(한 가지만) · 제외: 자동 배정에서 빼기</p>`)+`</section>`+
     `<section class="bset"><h4>근무 횟수 · ${S.month}월</h4>`+
       `<p class="cntx">이번 달 근무할 날 <b>${minX===maxX?minX:minX+'~'+maxX}일</b><span>${minX===maxX?'':'연월차 일수가 달라 사람마다 달라요'}</span></p>`+
-      `<p class="note">넣은 A·C 횟수와 요일별 최소 일수는 <b>비율</b>로 기억해요. 사람마다 연월차를 빼고 근무할 날에 맞춰 그 비율대로 자동으로 늘리거나 줄여서 짜요. (예: A 10·C 10 → 근무할 날 18일인 사람은 A 9·C 9)</p>`+
+      `<p class="note">넣은 A·C 횟수와 요일별 최소 일수는 <b>비율</b>로 기억해요(요일별 최대는 넣은 숫자 그대로). 사람마다 연월차를 빼고 근무할 날에 맞춰 그 비율대로 자동으로 늘리거나 줄여서 짜요. (예: A 10·C 10 → 근무할 날 18일인 사람은 A 9·C 9)</p>`+
       (!day&&mode==='home'&&sel.some(p=>partOf(p)==='day')?'<p class="note">A·C 횟수는 주간 근무자만 골랐을 때 넣을 수 있어요.</p>':'')+
       (day?`<div class="drow2"><span>근무 형태별 횟수</span><div class="acrow"><label><b class="shA">A</b>${num('cntA',p=>tv(p,'A'),maxX,'자동')}일</label><label><b class="shC">C</b>${num('cntC',p=>tv(p,'C'),maxX,'자동')}일</label></div>${(()=>{const g={};sel.filter(p=>partOf(p)==='day'&&tv(p,'A')==null&&tv(p,'C')==null).forEach(p=>{const a=autoShow(md,p),k=a?`A ${a.A} · C ${a.C}${a.odd?' (+1일은 A·C 중 하나)':''}`:'근무표를 만들면 정해짐(B 근무)';(g[k]=g[k]||[]).push(p.name);});const ks=Object.keys(g);return ks.length?`<p class="note autolist">자동으로 들어가는 횟수 · ${ks.map(k=>`<b>${k}</b> ${esc(g[k].join(', '))}`).join(' / ')}</p>`:'';})()}</div>`:'')+
-      `<div class="drow2"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 비워 두면 자동)</span><div class="wdgrid">`+
-        [1,2,3,4,5,6,0].map(k=>{const v=com(p=>wv(p,k));return `<label class="${k===0||k===6?'we':''}"><em>${DOW[k]}</em><input type="number" data-wd="${k}" min="0" max="${occ[k]}" value="${v==null?'':v}" placeholder="${v===undefined&&sel.length>1?'?':'-'}"><small>최대 ${occ[k]}</small></label>`;}).join('')+
-      `</div></div>`+
-      `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 최소 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div></section>`+
+      `<div class="drow2"><span>요일별 근무 일수 (최소: 그 요일에 적어도 이만큼 · 최대: 이보다 많이 넣지 않음 · 비워 두면 자동)</span>`+
+        (()=>{const cell=(key,attr,nm)=>k=>{const v=com(p=>{const o=(md.targets[p.id]||{})[key];return o&&o[k]!=null?o[k]:null;});return `<input type="number" ${attr}="${k}" min="0" max="${occ[k]}" value="${v==null?'':v}" placeholder="${v===undefined&&sel.length>1?'?':'-'}" aria-label="${DOW[k]}요일 ${nm} 근무 일수">`;};return wdGrid(occ,cell('wd','data-wd','최소'),cell('wdx','data-wdx','최대'));})()+
+      `</div>`+
+      `<div class="cntauto">${day?'<button type="button" id="cntClearAC" class="sm2">근무 형태별 횟수 자동으로</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 일수 자동으로</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button></div></section>`+
     `<footer class="dft"><span class="dst ${detDirty?'dirty':'ok'}">${detDirty?`● 바뀐 내용이 있어요. ‘확인’을 눌러야 ${sel.length}명에게 적용돼요`:'✓ 아직 바꾼 내용이 없어요'}</span>`+
     `<div class="dbtns"><button type="button" data-dcancel>${detDirty?'취소':'닫기'}</button><button type="button" class="primary" data-dok>확인</button></div></footer>`;
   pan.scrollTop=keep;
@@ -2271,6 +2345,7 @@ function drawCntPop(){
   if(day&&e.A!=null&&e.C!=null&&useB){const b=X-e.A-e.C;msg.push(`나머지 ${b}일은 B`);}
   const wd=t.wd||{},keys=Object.keys(wd);
   if(keys.length&&e.wd){const sum=Object.keys(e.wd).reduce((a,k)=>a+e.wd[k],0);msg.push(`요일별 최소 합계 ${sum}일 · 나머지 ${X-sum}일은 아무 요일에나`);}
+  {const w=wdMsgs(md,p,e,X);msg.push(...w.msg);if(w.bad)bad=true;}
   if(e.adj){
     const parts=[];if(e.A!=null)parts.push('A '+e.A+'일');if(e.C!=null)parts.push('C '+e.C+'일');if(e.wd)Object.keys(e.wd).forEach(k=>parts.push(DOW[k]+' 최소 '+e.wd[k]+'일'));
     msg.unshift(`근무할 날(${X}일)에 맞춰 처음 넣은 비율대로 ${parts.join('·')}로 맞춰 짜요`);
@@ -2279,9 +2354,7 @@ function drawCntPop(){
     `<p class="cntx">이번 달 근무할 날 <b>${X}일</b><span>기준 근무일수 ${c.workdays}일 − 연월차 ${L}일</span></p>`+
     (day?`<div class="rprow col"><span>근무 형태별 횟수 (A + C${useB?' + B':''} = ${X}일)</span><div class="acrow">`+
       acInputs(md,p,X,t)+`</div></div>`:'')+
-    `<div class="rprow col"><span>요일별 최소 근무 일수 (그 요일에 적어도 이만큼 근무 · 자동이면 흐린 숫자는 ${actualCnt(md,p)?'지금 근무표에 들어간 일수':'최소 없음(0)'})</span><div class="wdgrid">`+
-      [1,2,3,4,5,6,0].map(k=>wdInput(md,p,k,wd,occ)).join('')+
-    `</div></div>`+
+    `<div class="rprow col"><span>${wdHead(md,p)}</span>`+wdInputs(md,p,t,occ)+`</div>`+
     `<p class="note cntmsg${bad?' bad':''}">${msg.length?esc(msg.join(' · ')):'숫자를 넣으면 근무표 만들기 실행 때 그 횟수에 맞춰 짭니다. 최대값을 넘거나 합계가 맞지 않게는 넣을 수 없어요.'}</p>`+
     `<div class="readact">${day?'<button type="button" id="cntClearAC" class="sm2">형태별 자동</button>':''}<button type="button" id="cntClearWd" class="sm2">요일별 자동</button><button type="button" id="cntClear" class="sm2">모두 자동으로</button><button type="button" class="close">닫기</button></div>`;
 }
@@ -2304,7 +2377,8 @@ $('#rulePop').addEventListener('change',e=>{
       else if(t[other]!=null&&t[me]+t[other]>X)t[other]=X-t[me];   // B를 하면 A+C는 근무할 날을 넘지 않게
       if(n!==t[me])toast(`${me}는 0~${X}일 사이로만 넣을 수 있어요`);
     }
-  }else if(el.dataset.wd!=null){
+  }else if(el.dataset.wdx!=null){const m=setWdMax(t,el.dataset.wdx,blank,n,occ);if(m)toast(m);}
+  else if(el.dataset.wd!=null){
     const k=el.dataset.wd;t.wd=t.wd||{};
     if(blank)delete t.wd[k];
     else{
@@ -2312,7 +2386,7 @@ $('#rulePop').addEventListener('change',e=>{
       const others=Object.keys(t.wd).filter(x=>x!==k).reduce((a,x)=>a+t.wd[x],0);
       if(others+val>X)val=Math.max(0,X-others);                       // 요일 합계가 근무할 날을 넘지 않게
       if(val!==n)toast(`${DOW[k]}요일은 0~${Math.min(occ[k],Math.max(0,X-others))}일 사이로만 넣을 수 있어요`);
-      t.wd[k]=val;
+      t.wd[k]=val;const m=liftWdMax(t,k);if(m)toast(m);
     }
     if(!Object.keys(t.wd).length)delete t.wd;
   }else return;
@@ -2323,8 +2397,8 @@ $('#rulePop').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!cntPid)return;
   if(b.classList.contains('close')){cntPid=null;return;}
   if(b.id==='cntClear'){delete M().targets[cntPid];render();persistU();drawCntPop();toast('근무 횟수를 모두 자동으로 되돌렸어요');}
-  if(b.id==='cntClearAC'||b.id==='cntClearWd'){const md=M(),t=md.targets[cntPid];if(t){if(b.id==='cntClearAC'){delete t.A;delete t.C;}else delete t.wd;if(!Object.keys(t).length)delete md.targets[cntPid];}
-    render();persistU();drawCntPop();toast(b.id==='cntClearAC'?'근무 형태별 횟수를 자동으로 되돌렸어요':'요일별 최소 근무 일수를 자동으로 되돌렸어요');}
+  if(b.id==='cntClearAC'||b.id==='cntClearWd'){const md=M(),t=md.targets[cntPid];if(t){if(b.id==='cntClearAC'){delete t.A;delete t.C;}else{delete t.wd;delete t.wdx;}if(!Object.keys(t).length)delete md.targets[cntPid];}
+    render();persistU();drawCntPop();toast(b.id==='cntClearAC'?'근무 형태별 횟수를 자동으로 되돌렸어요':'요일별 근무 일수를 자동으로 되돌렸어요');}
 });
 
 /* ---------- 사람별 주간 선호(AC/CA, 휴무 위치) ---------- */
@@ -2795,7 +2869,6 @@ async function buildXlsx(){
 
 /* ---------- 세부 설정 요약·저장(엑셀 숨은 시트) → 다음에 골라서 불러오기 ---------- */
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
-const wdTxt=wd=>wd?Object.keys(wd).filter(k=>wd[k]!=null).sort((a,b)=>((+a+6)%7)-((+b+6)%7)).map(k=>`${DOW[k]}≥${wd[k]}`).join(' '):'';
 function roleRuleTxt(p){
   if(!S.roles.length)return '-';
   const v=S.roles.map(ro=>[ro,ruleOf(p,ro.id)]);
@@ -2809,7 +2882,7 @@ function personFields(day,md){
     ['사용 연차',p=>fmtD(+(p.leaveUsed||0))+'일'],['잔여 연차',p=>{const h=leaveHave(p);return h!=null?fmtD(h-(+(p.leaveUsed||0)))+'일':'-';}],
     [`${S.month}월 연월차`,p=>md.leave[p.id]!=null?md.leave[p.id]+'일':'-']];
   if(day)f.push(['A 횟수',p=>tg(p).A!=null?tg(p).A+'일':'자동'],['C 횟수',p=>tg(p).C!=null?tg(p).C+'일':'자동']);
-  f.push(['요일별 최소',p=>wdTxt(tg(p).wd)||'-']);
+  f.push(['요일별 일수',p=>wdTags(tg(p)).join(' ')||'-']);
   if(day)f.push(['이틀 순서',p=>dayOrderOf(p)==='AC'?'A→C':'C→A'],['휴무 위치',p=>OFF_TXT[offPrefOf(p)]||'상관없음'],['B 근무',p=>useBOf(p)?(p.bMax!=null?`넣기·최대 ${p.bMax}`:'넣기'):'빼기']);
   f.push(['역할',roleRuleTxt]);
   return f;
@@ -2855,7 +2928,7 @@ function renderSetImport(o){
   const day=o.mode==='day';
   const opts=[
     ['people','사람별 세부 설정',`선호 근무형태${day?' · 이틀 순서 · 휴무 위치 · B 근무':''} · 역할 고정/제외 · 입사일·보유 연월차`,true],
-    ['targets','근무 횟수 목표',day?'A·C 횟수 · 요일별 최소 일수':'요일별 최소 일수',true],
+    ['targets','근무 횟수 목표',day?'A·C 횟수 · 요일별 최소·최대 일수':'요일별 최소·최대 일수',true],
     ['leave','연월차 일수','지난달에 넣은 일수 그대로예요. 달마다 다르면 빼 두세요',false],
     ['teams','날짜별 인원 설정의 ‘전체 적용’ 값','근무형태별 최소·최대, 역할 인원 (날짜별로 따로 정한 값은 달이 달라 가져오지 않아요)',true],
     ['roles','역할 이름·색',(o.roles||[]).map(r=>r.name).join(', ')||'없음',!!(o.roles||[]).length],
@@ -2976,10 +3049,11 @@ $('#btnPng').addEventListener('click',async()=>{
 /* ---------- 규칙 문제 → 고칠 곳 바로 가기 ---------- */
 let lastIssues=[],issuesAll=false;
 const FIX={ // 문제 종류마다: 어디를, 어떻게 고치면 되는지
-  rest:'그 칸 · 칠하기로 바꾸거나 다시 실행',streak:'그 사람 줄 · 휴무를 칠하거나 전월 연속 확인',count:'그 사람 줄 · 고정 칸(필휴·N 고정 등) 확인',
+  offrun:'그 사람 줄 · 다시 실행하거나 사이에 근무를 칠하기',  rest:'그 칸 · 칠하기로 바꾸거나 다시 실행',streak:'그 사람 줄 · 휴무를 칠하거나 전월 연속 확인',count:'그 사람 줄 · 고정 칸(필휴·N 고정 등) 확인',
   pil:'그 사람 줄 · 필휴를 3일 이하로',d1:'1일 칸 · 지우거나 세부 설정의 1일 근무',leave:'세부 설정 · 연월차 일수',target:'세부 설정 · 근무 횟수',
   newb:'그 칸 · 신입이 아닌 사람과 같이 근무하게',newb2:'그 칸 · 신입이 겹치지 않게',min:'날짜별 인원 설정 · 그날 최소 인원',max:'날짜별 인원 설정 · 그날 최대 인원',role:'날짜별 인원 설정 · 그날 역할 인원'};
 const FIX_TIP={
+  offrun:'심야는 필휴·연월차 날짜·휴무 고정으로 지정하지 않은 휴무가 2일까지만 이어져요. ‘근무표 만들기 실행’을 다시 누르거나 표시한 칸 사이에 근무를 칠해 주세요. 일부러 쉬는 날이면 필휴나 휴무로 칠해 주세요',
   rest:'N 다음날에는 A·B를 넣을 수 없어요. 표시한 칸을 칠하기로 바꾸거나, 고정한 칸을 풀고 ‘근무표 만들기 실행’을 다시 눌러 주세요',
   newb:'신입은 혼자 근무할 수 없어요. 같은 팀에서 신입이 아닌 사람이 같은 날 같은 근무(N·A·B·C)에 함께 들어가야 해요. 그날 고정한 칸·휴무·연월차를 줄이거나 최소 인원을 늘린 뒤 다시 실행해 주세요',
   newb2:'신입은 한 근무에 1명씩만 들어가는 게 원칙이에요. 인원이 모자라 어쩔 수 없을 때만 겹쳐요. 그날 고정한 칸·휴무·연월차를 바꾸거나 최소 인원을 확인한 뒤 다시 실행해 주세요',
@@ -2989,7 +3063,7 @@ const FIX_TIP={
   pil:'필휴는 최대 3일이에요. 이 줄의 노란 필휴 칸을 일부 지워 주세요',
   d1:'이 사람은 1일 근무 ‘불가’예요. 1일 칸을 지우거나, 세부 설정에서 1일 근무를 ‘가능’으로 바꿔 주세요',
   leave:'넣은 연월차 일수만큼 칸을 배치하지 못했어요. 세부 설정의 연월차 일수를 줄이거나 직접 칠한 칸 수를 맞춰 주세요',
-  target:'정한 근무 횟수를 맞추지 못했어요. 세부 설정에서 A·C 횟수나 요일별 최소 일수를 조정한 뒤 다시 실행해 주세요',
+  target:'정한 근무 횟수를 맞추지 못했어요. 세부 설정에서 A·C 횟수나 요일별 최소·최대 일수를 조정한 뒤 다시 실행해 주세요',
   min:'그날 최소 인원을 못 채웠어요. 표시한 칸에서 최소 인원을 낮추거나, 그날 휴무 고정·필휴·연월차를 줄인 뒤 다시 실행해 주세요',
   max:'그날 최대 인원을 넘었어요. 표시한 칸에서 최대 인원을 늘리거나, 그날 고정한 근무를 줄인 뒤 다시 실행해 주세요',
   role:'그날 역할 인원을 못 채웠어요. 표시한 칸에서 역할 인원을 낮추거나, 세부 설정에서 역할 제외를 풀어 주세요'};
@@ -3037,6 +3111,7 @@ function goIssue(i){
   if(i.d!=null&&i.pid){const td=g.querySelector(`td.c[data-p="${i.pid}"][data-d="${i.d}"]`);if(td){
     const run=[td];
     if(i.k==='streak'){let d=i.d-1;while(d>=0){const x=g.querySelector(`td.c[data-p="${i.pid}"][data-d="${d}"]`);if(!x||!isWork(M().cells[i.pid][d]))break;run.unshift(x);d--;}}
+    else if(i.k==='offrun'){for(let d=i.d-1;d>=i.from;d--){const x=g.querySelector(`td.c[data-p="${i.pid}"][data-d="${d}"]`);if(x)run.unshift(x);}}
     else if(i.k==='rest'){const p=g.querySelector(`td.c[data-p="${i.pid}"][data-d="${i.d-1}"]`);if(p)run.unshift(p);}
     reveal(run);run.forEach(flash);}
     return;}
@@ -3052,7 +3127,7 @@ function askFinish(){
   const v=validate(),n=v.issues.length;
   if(!ranNow()||!S.people.filter(inMode).some(p=>(M().cells[p.id]||[]).some(x=>shiftIdx(x)>=0))){toast('먼저 ‘근무표 만들기 실행’으로 근무표를 만들어 주세요');return;}
   if(!n){showDone();return;}
-  const order={streak:0,rest:1,newb:1,crun:1,newb2:7,d1:2,count:3,leave:4,pil:5,target:6,min:7,max:8,role:9},list=v.issues.slice().sort((a,b)=>order[a.k]-order[b.k]);
+  const order={streak:0,offrun:1,rest:1,newb:1,crun:1,newb2:7,d1:2,count:3,leave:4,pil:5,target:6,min:7,max:8,role:9},list=v.issues.slice().sort((a,b)=>order[a.k]-order[b.k]);
   lastIssues=list;
   const m=$('#finWarn');
   m.innerHTML=`<div class="fwbox" role="alertdialog" aria-labelledby="fwT"><h3 id="fwT">⚠ 아직 규칙이 충족되지 않은 곳이 ${n}건 있어요</h3>`+
@@ -3230,7 +3305,7 @@ function renderMem(){
         `<td><input class="mn" type="number" data-mf="used" min="0" max="60" step="0.5" value="${p.leaveUsed!=null?p.leaveUsed:''}" placeholder="0" aria-label="${esc(p.name)} 사용한 연차"></td>`+
         `<td class="left">${have!=null?`<input class="mn" type="number" data-mf="left" min="0" max="60" step="0.5" value="${fmtD(have-used)}" aria-label="${esc(p.name)} 잔여 연차">`:`<input class="mn" type="number" data-mf="left" min="0" max="60" step="0.5" placeholder="-" aria-label="${esc(p.name)} 잔여 연차">`}</td>`+
         `<td><input class="mn${over?' over':''}" type="number" data-mf="leave" min="0" max="${c.workdays}" value="${lv!=null?lv:''}" placeholder="${lv==null&&leaveDays(md,p)?leaveDays(md,p):'-'}" aria-label="${esc(p.name)} ${S.month}월 연월차 일수"${over?` title="잔여 연차 ${fmtD(left)}일보다 많아요"`:''}>${over?`<span class="overtx">잔여 ${fmtD(left)}일 초과</span>`:''}</td>`+
-        `<td><input class="mlvd" type="text" inputmode="numeric" data-mf="lvd" value="${leaveDates(md,p).join(', ')}" placeholder="랜덤" aria-label="${esc(p.name)} ${S.month}월 연월차 날짜 (쉼표로 여러 날)"></td>`+
+        `<td><input class="mlvd" type="text" data-mf="lvd" value="${leaveDates(md,p).join(', ')}" placeholder="랜덤" aria-label="${esc(p.name)} ${S.month}월 연월차 날짜 (쉼표로 여러 날)"></td>`+
         `<td><div class="pilbox">${pv.map((d,j)=>`<input class="mn mpd" type="number" inputmode="numeric" data-mf="pd" data-i="${j}" min="1" max="${c.D}" value="${d}" placeholder="-" aria-label="${esc(p.name)} ${S.month}월 필휴일 ${j+1}">`).join('')}${pn<3?`<button type="button" class="sm2 pladd" data-mpadd="${p.id}" title="필휴 칸 추가(최대 3칸)" aria-label="${esc(p.name)} 필휴 칸 추가">+</button>`:''}</div></td>`+
         (()=>{const pvn=+(md.prev[p.id]||0),ok=md.d1[p.id]!==false;return `<td class="d1c"><div class="seg">${[['yes','가능'],['no','불가']].map(([k,t])=>`<button type="button" data-md1="${k}" data-pid="${p.id}" aria-pressed="${(k==='yes')===ok}">${t}</button>`).join('')}</div><span class="pvsrc">전월 연속 ${pvn}일${pa!=null?` (${pm}월 근무표)`:''}</span>${ok&&pvn>=3?'<span class="overtx">1일에 근무하면 4일 연속</span>':''}</td>`;})()+
         `<td><button type="button" class="sm2" data-det="${p.id}">세부 설정 ›</button> <button type="button" class="danger sm2" data-mdel="${p.id}" aria-label="${esc(p.name)} 삭제">삭제</button></td></tr>`;
@@ -3594,7 +3669,7 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
   function col(uid){ // 저장함 코드가 쓰는 모양(doc·orderBy)에 맞춘 Supabase 연결
     return {
       orderBy(){return {limit(n){return {async get(){
-        const {data,error}=await sb.from(T).select('id,name,saved_at,state').neq('id','brand-sales-names').order('saved_at',{ascending:false}).limit(n);
+        const {data,error}=await sb.from(T).select('id,name,saved_at,state').order('saved_at',{ascending:false}).limit(n);
         if(error)throw error;return {docs:(data||[]).map(r=>toDoc(r.id,r))};}};}};},
       doc(id){return {id,
         async get(){const {data,error}=await sb.from(T).select('id,name,saved_at,state').eq('id',id).maybeSingle();if(error)throw error;return toDoc(id,data);},
@@ -3602,9 +3677,7 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
         async delete(){const {error}=await sb.from(T).delete().eq('id',id);if(error)throw error;}};}
     };
   }
-  const provName=u=>{const p=(u.app_metadata||{}).provider;return p==='kakao'?'카카오 계정':p==='email'?'시험용 아이디':'Google 계정';};
-  // 시험용 아이디: test1 처럼 입력하면 test1@geunmuzza.test 계정으로 로그인 (관리자가 Supabase에 만든 계정만)
-  const testEmail=id=>{id=String(id||'').trim().toLowerCase();return id.includes('@')?id:id+'@geunmuzza.test';};
+  const provName=u=>((u.app_metadata||{}).provider==='kakao'?'카카오 계정':'Google 계정');
   const promo=$('#loginPromo');
   function drawPromo(u){
     if(!promo)return;promo.hidden=!!u;if(u)return;
@@ -3613,31 +3686,25 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
       '<li><b>📅 매달 바꿀 것만 입력</b><span>다음 달엔 필휴일·연월차만 고치면 바로 근무표 완성</span></li>'+
       '<li><b>🧮 잔여 연차 자동 계산</b><span>입사일만 넣으면 보유·사용·잔여 연차를 팀원 전체 한 화면에서</span></li>'+
       '<li><b>📱 폰·PC 어디서나</b><span>같은 계정으로 로그인하면 어느 기기에서든 같은 정보</span></li></ul>'+
-      '<div class="lpact"><button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button><button type="button" id="promoTest">시험용 아이디로 로그인</button><small>로그인 없이도 근무표 작성은 그대로 돼요 · 무료</small></div>';
+      '<div class="lpact"><button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button><small>로그인 없이도 근무표 작성은 그대로 돼요 · 무료</small></div>';
   }
   async function startLogin(b){
     b.disabled=true;
     const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.login,options:{redirectTo:location.origin+location.pathname}});
     if(error){b.disabled=false;toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요');}
   }
-  if(promo)promo.addEventListener('click',e=>{
-    if(e.target.closest('#promoTest')){const m=$('#loginMenu');if(m){m.hidden=false;const o=$('#loginOpen');if(o)o.setAttribute('aria-expanded','true');$('#tlId').focus();}return;}
-    const b=e.target.closest('button[data-login]');if(b&&sb)startLogin(b);});
+  if(promo)promo.addEventListener('click',e=>{const b=e.target.closest('button[data-login]');if(b&&sb)startLogin(b);});
   function draw(u){
     drawPromo(u);box.hidden=false;
     if(!u){box.innerHTML='<button type="button" id="loginOpen" aria-expanded="false">🔑 로그인</button>'+
       '<div class="loginmenu" id="loginMenu" hidden><p><b>팀원정보</b>를 한 번 저장해 두면 다음 달부터는 필휴·연월차만 고쳐서 바로 짜요. 잔여 연차도 자동 계산돼요.</p>'+
       '<button type="button" class="lkakao" data-login="kakao">카카오로 로그인</button><button type="button" class="lgoogle" data-login="google">Google로 로그인</button>'+
-      '<form class="tlogin" id="testLogin"><small>시험용 아이디로 로그인</small><input id="tlId" autocomplete="username" autocapitalize="none" placeholder="아이디 (예: test1)" required><input id="tlPw" type="password" autocomplete="current-password" placeholder="비밀번호" required><button type="submit">시험용 아이디로 로그인</button></form>'+
       '<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>';return;}
     const m=u.user_metadata||{},nm=m.name||m.full_name||m.nickname||m.preferred_username||'';
     box.innerHTML=`<span class="who">${esc(provName(u))}${nm?` · <b>${esc(nm)}</b>`:''}</span><button type="button" id="logoutBtn">로그아웃</button>`;
   }
   async function apply(u){
-    const id=u?u.id:null;draw(u);
-    const hb=$('#homeBrand');if(hb)hb.hidden=!u; // 브랜드 매출계산은 로그인한 사람에게만
-    const ht=$('#homeT1');if(ht)ht.hidden=!(u&&(u.app_metadata||{}).provider==='email'); // T1 심야 매출은 시험용 아이디에게만
-    if(id===curUid)return;curUid=id; // 같은 사람이면 저장함을 다시 연결하지 않음
+    const id=u?u.id:null;draw(u);if(id===curUid)return;curUid=id;
     if(u)await cloudStart(col(id),provName(u),'geunmuzza-cloud-cur-web:'+id);else cloudStop();
   }
   function init(){
@@ -3652,13 +3719,6 @@ function cloudStop(){ // 로그아웃: 저장함 연결을 끊음(이 브라우�
     if(b.id==='loginOpen'){const m=$('#loginMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return;}
     if(b.dataset.login){startLogin(b);return;}
     if(b.id==='logoutBtn'){await sb.auth.signOut();toast('로그아웃했어요. 이 브라우저에 있는 근무표는 그대로 남아 있어요');}
-  });
-  box.addEventListener('submit',async e=>{
-    if(e.target.id!=='testLogin')return;e.preventDefault();if(!sb)return;
-    const f=e.target,btn=f.querySelector('button');btn.disabled=true;
-    const {error}=await sb.auth.signInWithPassword({email:testEmail($('#tlId').value),password:$('#tlPw').value});
-    btn.disabled=false;
-    if(error)toast('아이디나 비밀번호가 맞지 않아요');else toast('시험용 아이디로 로그인했어요');
   });
   document.addEventListener('pointerdown',e=>{const m=$('#loginMenu');if(m&&!m.hidden&&!box.contains(e.target))m.hidden=true;});
   draw(null);
