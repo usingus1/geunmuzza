@@ -559,6 +559,20 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .fwbox{border:2px solid var(--bad);border-radius:18px;box-shadow:0 0 0 6px rgba(255,81,71,.18),0 24px 60px rgba(0,0,0,.6)}
 .fwbox h3{color:var(--bad)}
 .finwarn{background:rgba(6,6,8,.72)}
+.pvov{position:fixed;inset:0;z-index:78;background:rgba(6,6,8,.72);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) 10px max(10px,env(safe-area-inset-bottom,0px))}
+.pvov[hidden]{display:none!important}
+body.pvon{overflow:hidden}body.pvon .toast{z-index:90}
+.pvbox{background:var(--surface);color:var(--fg);border:1px solid var(--line2);border-radius:16px;width:min(1280px,100%);max-height:100%;display:flex;flex-direction:column;gap:9px;padding:14px;min-height:0}
+.pvhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.pvhd small{color:var(--muted)}.pvhd h3{margin:0;font-size:17px}.pvhd button{flex:none}
+.pvnote{margin:0;font-size:12.5px;color:var(--muted)}.pvnote.bad{color:var(--bad)}
+.pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pvbody{overflow:auto;overscroll-behavior:contain;border:1px solid var(--line2);border-radius:10px;background:#121214;min-height:120px;flex:1 1 auto}
+.pvbody>p{color:var(--muted);margin:20px}
+.pvbody img{display:block;width:100%;height:auto;cursor:zoom-in}.pvbody.big img{width:auto;max-width:none;cursor:zoom-out}
+.pvbody.xl{background:#fff}
+.pvbody table{border-collapse:collapse;table-layout:fixed;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#1c1c1e;background:#fff;zoom:.62}
+.pvbody.big table{zoom:1}
+.pvbody td{padding:0 2px;overflow:hidden;white-space:nowrap;box-sizing:border-box;line-height:1.25}
 .flash{outline-color:var(--bad)!important}
 @keyframes flashx{50%{outline-color:#ffe066;background-color:rgba(255,224,102,.3)}}
 .doneimg{background:#121214;border-color:var(--line2)}
@@ -861,6 +875,10 @@ table.mem input.madd{width:220px}
           <button id="btnClearAll" type="button" class="danger sm2">이 달 전부 지우기</button>
           <button id="btnRestore" type="button" class="sm2" hidden>지우기 전으로 복구</button>
         </div>
+        <div class="grp smallbtns pvbtns"><span class="lbl">완성 전 미리 보기</span>
+          <button id="btnPvPng" type="button" class="sm2">🖼 사진 미리 보기</button>
+          <button id="btnPvXlsx" type="button" class="sm2">📊 엑셀 미리 보기</button>
+        </div>
       </div>
     </section>
   </div>
@@ -886,6 +904,15 @@ table.mem input.madd{width:220px}
     <div class="doneimg"><p id="doneLoading">근무표 사진을 만드는 중…</p><img id="doneImg" alt="완성된 근무표 미리보기"></div>
   </section>
   <div class="finwarn" id="finWarn" hidden></div>
+  <div class="pvov" id="pvOv" hidden>
+    <div class="pvbox" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+      <div class="pvhd"><div><small>작성 중 미리 보기</small><h3 id="pvTitle">근무표</h3></div><button type="button" id="pvClose" aria-label="미리 보기 닫기">× 닫기</button></div>
+      <p class="pvnote" id="pvNote"></p>
+      <div class="pvbar"><div class="seg" id="pvSeg"><button type="button" data-pv="png">🖼 사진</button><button type="button" data-pv="xlsx">📊 엑셀</button></div>
+        <button type="button" id="pvZoom" class="sm2">크게 보기</button><button type="button" id="pvSave" class="sm2">이대로 저장</button></div>
+      <div class="pvbody" id="pvBody"></div>
+    </div>
+  </div>
 
   <section class="memview" id="memView" aria-labelledby="memTitle">
     <div class="memhd">
@@ -3226,6 +3253,64 @@ async function showDone(){
 function leaveDone(){doneOn=false;all();$('#finishBar').scrollIntoView({block:'center'});}
 $('#btnFinish').addEventListener('click',askFinish);
 $('#btnDoneBack').addEventListener('click',leaveDone);
+/* ---------- 완성 전 미리 보기: 저장되는 파일과 똑같은 것을 만들어 창으로 보여 줌 ---------- */
+let pvKind=null,pvSeq=0,pvUrl=null,pvData=null,pvFrom=null;
+const pvName=k=>`근무짜_${mode==='day'?'주간':'심야'}_${S.year}년_${S.month}월_작성중.${k}`;
+function xlsxTable(ws){ // 엑셀 시트를 화면 표로 그림(칸 색·테두리·병합·너비를 파일 그대로)
+  const nC=ws.columnCount,nR=ws.rowCount,span={},skip=new Set();
+  (ws.model.merges||[]).forEach(m=>{const [a,b]=m.split(':').map(x=>ws.getCell(x));span[a.address]=[b.row-a.row+1,b.col-a.col+1];
+    for(let r=+a.row;r<=+b.row;r++)for(let c=+a.col;c<=+b.col;c++)if(r!==+a.row||c!==+a.col)skip.add(r+','+c);});
+  const hex=c=>c&&c.argb?'#'+String(c.argb).slice(-6):null,W=[];let tw=0;
+  for(let c=1;c<=nC;c++){const w=Math.round((ws.getColumn(c).width||8.43)*7+5);W.push(w);tw+=w;}
+  const bd=(e,x)=>x&&x.style?`border-${e}:${x.style==='medium'?2:1}px solid ${hex(x.color)||'#999'};`:'';
+  let h=`<table style="width:${tw}px"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tbody>`;
+  for(let r=1;r<=nR;r++){const row=ws.getRow(r);h+=`<tr style="height:${Math.round((row.height||16.5)*4/3)}px">`;
+    for(let c=1;c<=nC;c++){if(skip.has(r+','+c))continue;const x=row.getCell(c),sp=span[x.address],f=x.font||{},al=x.alignment||{},b=x.border||{},fc=x.fill&&x.fill.type==='pattern'?hex(x.fill.fgColor):null;
+      h+=`<td${sp?` rowspan="${sp[0]}" colspan="${sp[1]}"`:''} style="${fc?`background:${fc};`:''}${hex(f.color)?`color:${hex(f.color)};`:''}font-size:${Math.round((f.size||10)*4/3)}px;${f.bold?'font-weight:700;':''}text-align:${al.horizontal||'left'};${al.indent?`padding-left:${al.indent*9}px;`:''}${al.wrapText?'white-space:pre-wrap;word-break:break-all;':''}${bd('top',b.top)}${bd('left',b.left)}${bd('bottom',b.bottom)}${bd('right',b.right)}">${esc(x.text==null?'':x.text)}</td>`;}
+    h+='</tr>';}
+  return h+'</tbody></table>';
+}
+async function showPv(kind){
+  const seq=++pvSeq,body=$('#pvBody');pvKind=kind;pvData=null;
+  document.querySelectorAll('#pvSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===kind));
+  body.classList.remove('big');body.classList.toggle('xl',false);$('#pvZoom').textContent='크게 보기';$('#pvSave').disabled=true;
+  body.innerHTML=`<p>${kind==='png'?'사진을':'엑셀을'} 만드는 중…</p>`;body.scrollTop=0;body.scrollLeft=0;
+  try{
+    if(kind==='png'){
+      try{await document.fonts.ready;}catch(e){}
+      const blob=await buildPng();if(seq!==pvSeq)return;
+      if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(blob);pvData=blob;
+      const im=new Image();im.alt='작성 중인 근무표 사진 미리 보기';im.src=pvUrl;body.replaceChildren(im);
+    }else{
+      if(!window.ExcelJS)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+      const buf=await buildXlsx(),wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);if(seq!==pvSeq)return;
+      pvData=buf;body.classList.add('xl');body.innerHTML=xlsxTable(wb.worksheets.find(w=>w.state==='visible')||wb.worksheets[0]);
+    }
+    $('#pvSave').disabled=false;
+  }catch(err){if(seq===pvSeq)body.innerHTML=`<p>${kind==='png'?'사진':'엑셀'} 미리 보기를 만들지 못했어요.${kind==='png'?'':' 인터넷 연결을 확인해 주세요.'}</p>`;}
+}
+function openPv(kind){
+  if(!S.people.some(inMode)){toast('먼저 근무자를 추가해 주세요');return;}
+  pvFrom=document.activeElement;const n=validate().issues.length,ran=ranNow(),t=$('#pvNote');
+  $('#pvTitle').textContent=`${S.year}년 ${S.month}월 ${mode==='day'?'주간':'심야'} 근무표`;
+  t.classList.toggle('bad',ran&&n>0);
+  t.textContent=!ran?'아직 ‘근무표 만들기 실행’을 누르지 않아, 지금까지 칠한 칸만 보여요.':n?`규칙이 충족되지 않은 곳이 ${n}건 있어요. 빨간 칸은 완성하기 전에 확인해 주세요.`:'모든 규칙을 충족했어요. 이상이 없으면 닫고 ‘근무표 완성’을 눌러 주세요.';
+  $('#pvOv').hidden=false;document.body.classList.add('pvon');$('#pvClose').focus({preventScroll:true});showPv(kind);
+}
+function closePv(){
+  if($('#pvOv').hidden)return;pvSeq++;$('#pvOv').hidden=true;document.body.classList.remove('pvon');$('#pvBody').innerHTML='';pvData=null;
+  if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null;}if(pvFrom&&pvFrom.isConnected)pvFrom.focus({preventScroll:true});
+}
+function pvZoom(){const on=$('#pvBody').classList.toggle('big');$('#pvZoom').textContent=on?'화면에 맞추기':'크게 보기';}
+$('#btnPvPng').addEventListener('click',()=>openPv('png'));
+$('#btnPvXlsx').addEventListener('click',()=>openPv('xlsx'));
+$('#pvClose').addEventListener('click',closePv);
+$('#pvOv').addEventListener('click',e=>{if(e.target.id==='pvOv')closePv();});
+$('#pvSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b&&b.dataset.pv!==pvKind)showPv(b.dataset.pv);});
+$('#pvZoom').addEventListener('click',pvZoom);
+$('#pvBody').addEventListener('click',e=>{if(e.target.tagName==='IMG')pvZoom();});
+$('#pvSave').addEventListener('click',()=>{if(pvData)offerFile(pvName(pvKind),pvData,pvKind==='png'?'image/png':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePv();});
 /* ---------- 시작 ---------- */
 S=restore();
 if(S&&S.sample&&S.sampleVer!==13)S=null; // 이전 예시 데이터는 새 가상 예시로 교체
