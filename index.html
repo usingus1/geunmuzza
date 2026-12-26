@@ -84,6 +84,7 @@ h2{font-size:15px;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lbl{font-size:12px;color:var(--muted);letter-spacing:.02em}
+#wdIn{width:64px}#wdNote.over{color:var(--bad)}
 select,input[type=text],input[type=number]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:5px 8px}
 button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);padding:6px 12px;font-weight:500}
 button:hover{background:var(--surface2)}
@@ -775,6 +776,11 @@ table.mem input.madd{width:220px}
         <select id="selMonth" aria-label="월"></select>
         <button type="button" id="mNext" class="mnav" aria-label="다음 달" title="다음 달">▶</button>
       </div>
+      <div class="grp wdgrp"><label class="lbl" for="wdIn">근무일수</label>
+        <input type="number" id="wdIn" min="1" max="31" step="1" inputmode="numeric" aria-describedby="wdNote"><span>일</span>
+        <button type="button" id="wdAuto" class="sm2" hidden>자동으로</button>
+        <span class="note" id="wdNote"></span>
+      </div>
     </div>
     <div class="row roles">
       <span class="lbl">역할</span>
@@ -853,6 +859,7 @@ table.mem input.madd{width:220px}
           <button id="btnLeave" type="button" class="sm2">연월차 랜덤 넣기</button>
           <button id="btnClearAuto" type="button" class="sm2">자동 배정 비우기</button>
           <button id="btnClearAll" type="button" class="danger sm2">이 달 전부 지우기</button>
+          <button id="btnRestore" type="button" class="sm2" hidden>지우기 전으로 복구</button>
         </div>
       </div>
     </section>
@@ -895,7 +902,7 @@ table.mem input.madd{width:220px}
     <p class="memnote">· <b>필휴일</b>은 한 칸에 날짜 하나씩 숫자로 넣어요(기본 2칸, <b>+</b>로 최대 3칸). 넣으면 이번 달 근무표의 그 날짜가 필휴로 칠해지고, 칸을 비우면 그 필휴가 지워져요.<br>· <b>쓸 연월차</b>가 잔여 연차보다 많으면 칸이 <b style="color:#f3a95c">주황색</b>으로 표시되고, ‘팀원정보 저장’을 누를 때 그대로 쓸지 줄일지 고를 수 있어요.<br>· <b>잔여 연차</b>를 직접 고치면 ‘사용’ 일수가 그만큼 맞춰져요. 보유 일수는 입사일로 자동 계산되며, 회사 기준과 다르면 ‘보유’ 칸에 직접 넣어요.<br>· 팀 이름 옆 <b>심야/주간</b>을 누르면(두 번) 팀 파트를 바꿀 수 있어요. 이번 달부터 이미 배정된 근무 칸은 비워지니 근무표를 다시 만들어 주세요.<br>· <b>근무 횟수·세부 설정 일괄 적용</b>을 누르면 그 팀 근무자를 모두 골라 A·C 횟수, 요일별 최소 일수 같은 설정을 한 번에 넣어요.<br>· <b>1일 근무</b>는 이번 달 1일에 근무를 넣을지 정해요. 아래 작은 글씨의 <b>전월 연속</b>은 지난달 말일까지 끊기지 않고 이어서 근무한 일수예요(예: 지난달 29·30·31일 근무 → 3일, 30·31일 → 2일, 31일 휴무 → 0일). 3일이면 1일에 근무할 때 4일 연속이 돼서 자동으로 ‘불가’가 돼요. 전월 연속은 저장된 전월 근무표가 있으면 자동으로 넣어요. 선호 근무형태·역할·근무 횟수 같은 나머지 설정은 ‘세부 설정’에서 바꾸면 그대로 저장돼요.</p>
   </section>
 
-  <p class="note"><b>규칙</b> · 근무일수 = 그 달 평일 − 공휴일 · 연월차는 근무 1일로 계산 · 필휴는 휴무일 중 날짜를 지정하는 것(최대 3일) · 신입은 혼자 근무하지 않음(같은 팀·같은 근무에 신입이 아닌 사람이 함께), 신입은 한 근무에 1명씩(날짜별 최소 인원을 먼저 채우고, 그래도 불가피할 때만 겹침) · 연속 근무는 최대 3일(주간 C 근무는 휴무를 사이에 둬도 연속 2번까지) · 필휴·연월차 날짜·휴무 고정으로 지정하지 않으면 연속 휴무도 최대 2일(심야·주간 모두) · 심야는 휴무 사이에 하루만 근무하는 날을 되도록 만들지 않음(최소 인원이 우선), 주간은 ‘C→A→휴무’ 반복을 기본으로 짜고 인원·연월차 때문에 불가피할 때만 벗어남, 각자 고른 선호 근무형태(2일/3일)를 우선 · 연월차·필휴·휴무는 연속 근무를 끊음 · ‘1일 근무’ 체크를 끄면 그 사람은 1일에 근무가 배정되지 않음 · 전월 연속이 3일이면 1일 근무 체크가 자동으로 꺼짐<br>
+  <p class="note"><b>규칙</b> · 근무일수 = 그 달 평일 − 공휴일(다르면 ‘근무 월’ 옆 근무일수 칸에서 직접 고침) · 연월차는 근무 1일로 계산 · 필휴는 휴무일 중 날짜를 지정하는 것(최대 3일) · 신입은 혼자 근무하지 않음(같은 팀·같은 근무에 신입이 아닌 사람이 함께), 신입은 한 근무에 1명씩(날짜별 최소 인원을 먼저 채우고, 그래도 불가피할 때만 겹침) · 연속 근무는 최대 3일(주간 C 근무는 휴무를 사이에 둬도 연속 2번까지) · 필휴·연월차 날짜·휴무 고정으로 지정하지 않으면 연속 휴무도 최대 2일(심야·주간 모두) · 심야는 휴무 사이에 하루만 근무하는 날을 되도록 만들지 않음(최소 인원이 우선), 주간은 ‘C→A→휴무’ 반복을 기본으로 짜고 인원·연월차 때문에 불가피할 때만 벗어남, 각자 고른 선호 근무형태(2일/3일)를 우선 · 연월차·필휴·휴무는 연속 근무를 끊음 · ‘1일 근무’ 체크를 끄면 그 사람은 1일에 근무가 배정되지 않음 · 전월 연속이 3일이면 1일 근무 체크가 자동으로 꺼짐<br>
   <b>주간</b> · 근무 파트: 심야(N만) / 주간(A·C, B는 선택) · 근무 횟수를 따로 정하지 않으면 사람마다 A와 C를 같은 횟수로 맞추고, 주간 근무일이 홀수라 꼭 1번 차이가 날 때는 전월에 A를 더 했으면 C를, C를 더 했으면 A를 하나 더 넣음 · ‘날짜별 인원 설정’ 표에서 N·A·B·C별 당일 최소·최대 인원을 정함(B 근무는 주간 근무자 중 ‘B 근무 넣기’를 고른 사람에게만 배정) · 주간 선호: 이틀 연속 근무 순서(A→C 또는 C→A)와 휴무를 붙일 위치(A 앞·뒤, C 앞·뒤) · N 다음날 A·B는 쉬는 시간이 부족해 배정하지 않고, N 다음날 C는 되도록 피함 · 칠하기의 A·B·C는 그 칸을 해당 근무로 고정<br>
   <b>사용법</b> · 이름 옆 ‘세부 설정’을 누르면 근무 파트·선호 근무형태·전월 연속·1일 근무·연월차·주간 선호·역할·근무 횟수를 한 창에서 정합니다 · 팀 이름·근무자 이름은 표에서 바로 고치고, 이름 옆 ×로 삭제, ‘+ 근무자 추가’·‘+ 팀(매장) 추가’ 칸에 입력 후 Enter로 추가합니다 · 칠하기 도구를 고르고 칸을 누르거나 끌어서 칠합니다(같은 것을 다시 누르면 지워짐) · ‘사용할 연월차 일수’ 칸에 일수를 넣고 ‘연월차 랜덤 넣기’를 누르면 날짜를 정하지 않은 일수만큼 무작위 날짜에 넣고 근무를 다시 배정합니다(빗금 칸, 다시 누르면 새로 뽑음) · 날짜 머리글을 누르면 공휴일을 켜고 끕니다 · 최소 인원 칸의 숫자를 날짜별로 바꿀 수 있습니다 · 입력 내용은 이 브라우저에 자동 보관됩니다</p>
 
@@ -1059,7 +1066,7 @@ function prefOf(p){return (p.pref==='2'||p.pref==='3')?+p.pref:+(defOf(p).pref||
 function cal(){
   const y=S.year,m=S.month,D=dim(y,m),hol=new Set(M().hol),days=[];let wd=0;
   for(let d=1;d<=D;d++){const w=new Date(y,m-1,d).getDay(),h=hol.has(d),off=w===0||w===6||h;if(!off)wd++;days.push({d,w,h,off});}
-  return {D,days,workdays:wd};
+  const ov=M().wdays;return {D,days,workdays:ov!=null?Math.max(0,Math.min(D,ov)):wd,autoWd:wd}; // wdays: 직접 정한 그 달 근무일수(없으면 자동 집계)
 }
 /* ---------- 입사일 → 보유 연월차(개근 가정 참고값) ---------- */
 function parseYMD(x){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
@@ -1667,11 +1674,26 @@ function solve(){
 /* ---------- 그리기 ---------- */
 const LABEL={N:'N',n:'N',A:'A',a:'A',B:'B',b:'B',C:'C',c:'C',P:'필휴',Y:'연월',y:'연월',O:'휴'};
 const CLS={N:'lk',n:'au',A:'sa lkx',a:'sa',B:'sb lkx',b:'sb',C:'sc lkx',c:'sc',P:'pi',Y:'ye',y:'yr',O:'of'};
+const wdRoom=D=>D-Math.floor(D/4); // 연속 근무 3일을 지키면서 한 달에 근무할 수 있는 가장 많은 날
+function drawWd(){ // 근무 월 옆 ‘근무일수’ 칸: 자동 집계를 보여 주고, 다르면 직접 고침
+  const c=cal(),man=M().wdays!=null,el=$('#wdIn'),max=wdRoom(c.D);
+  el.max=c.D;el.value=c.workdays;el.classList.toggle('autov',!man);$('#wdAuto').hidden=!man;
+  const n=$('#wdNote');n.classList.toggle('over',c.workdays>max);
+  n.textContent=(man?`직접 정함 · 자동 집계는 ${c.autoWd}일`:'자동 집계(평일 − 공휴일) · 다르면 숫자를 고치세요')+(c.workdays>max?` · ${max}일이 넘으면 연속 근무 3일을 지킬 수 없어요`:'');
+}
+function setWdays(txt){ // 빈칸이거나 자동 집계와 같으면 자동으로 되돌림. 심야·주간 모두 이 달에 적용
+  const md=M(),before=cal(),n=Math.round(+txt),blank=String(txt).trim()===''||!isFinite(n);
+  if(blank||n===before.autoWd)delete md.wdays;else md.wdays=Math.max(1,Math.min(before.D,n));
+  const c=cal();if(c.workdays===before.workdays){all();return;}
+  unSample();all();
+  const made=S.people.some(p=>inMode(p)&&md.cells[p.id].some(isWork));
+  toast(`${S.month}월 근무일수 ${c.workdays}일${md.wdays==null?'(자동 집계)':''}${made?' · ‘근무표 만들기 실행’을 다시 누르면 맞춰져요':''}`);
+}
 function renderTop(){
   const ys=$('#selYear'),ms=$('#selMonth');
   if(!ys.options.length){const y0=new Date().getFullYear();for(let y=y0-1;y<=y0+3;y++)ys.add(new Option(y+'년',y));for(let m=1;m<=12;m++)ms.add(new Option(m+'월',m));}
   if(![...ys.options].some(o=>+o.value===S.year))ys.add(new Option(S.year+'년',S.year));
-  ys.value=S.year;ms.value=S.month;
+  ys.value=S.year;ms.value=S.month;drawWd();drawRestore();
   renderDefaults();
   if(!Array.isArray(S.roles))S.roles=defaultRoles();
   if(brush.startsWith('R:')&&!roleById(brush.slice(2)))brush='P';
@@ -1697,7 +1719,7 @@ function render(){
   const nIssue=v.issues.length,byK=k=>v.issues.filter(i=>i.k===k).length;
   const parts=[['근무일수','count'],['최소인원','min'],['연속초과','streak'],['연속 휴무','offrun'],['C 연속','crun'],['1일 근무','d1'],['연월차','leave'],['필휴초과','pil'],['역할','role'],['N 다음날 주간','rest'],['근무 횟수','target'],['최대 인원','max'],['신입 단독','newb'],['신입 겹침','newb2']].filter(([,k])=>byK(k)).map(([t,k])=>`${t} ${byK(k)}`);
   $('#kpis').innerHTML=
-    `<div class="kpi"><b>${c.workdays}</b><span>기준 근무일수</span></div>`+
+    `<div class="kpi"><b>${c.workdays}</b><span>기준 근무일수${md.wdays!=null?`(직접 정함 · 자동 ${c.autoWd})`:''}</span></div>`+
     `<div class="kpi"><b>${c.D-c.workdays}</b><span>1인 휴무일수</span></div>`+
     `<div class="kpi"><b>${S.people.filter(inMode).length}</b><span>근무자</span></div>`+
     `<div class="kpi"><b>${v.singles}</b><span>1일 근무 덩어리</span></div>`+
@@ -1841,6 +1863,9 @@ function arm(btn,fn){fn();} // 삭제·지우기 버튼은 한 번 누르면 바
 function armTwice(btn,fn,armedText){if(btn.classList.contains('armed')){btn.classList.remove('armed');fn();return;}const txt=btn.textContent;btn.classList.add('armed');btn.textContent=armedText||'한 번 더 눌러 확인';setTimeout(()=>{if(btn.isConnected&&btn.classList.contains('armed')){btn.classList.remove('armed');btn.textContent=txt;}},3000);}
 
 /* ---------- 이벤트: 도구 ---------- */
+$('#wdIn').addEventListener('change',e=>setWdays(e.target.value));
+$('#wdIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
+$('#wdAuto').addEventListener('click',()=>setWdays(''));
 $('#selYear').addEventListener('change',e=>{S.year=+e.target.value;clearRead();refreshPrevIfEmpty();all();});
 $('#selMonth').addEventListener('change',e=>{S.month=+e.target.value;clearRead();refreshPrevIfEmpty();all();});
 function refreshPrevIfEmpty(){ // 아직 근무를 짜지 않은 달이면 저장된 전월 근무표에서 전월 연속을 다시 가져옴
@@ -1881,6 +1906,7 @@ $('#defaults').addEventListener('click',e=>{
 let undoState=null,undoT=null;
 $('#brand').addEventListener('click',e=>{e.preventDefault();goHome();});
 $('#undoBtn').addEventListener('click',()=>{
+  if(undoTrash&&undoTrash.st===undoState&&trashOf(undoTrash.k)){undoState=null;restoreTrash(undoTrash.k);return;}
   if(!undoState)return;S=normalize(JSON.parse(undoState));undoState=null;$('#undoBar').hidden=true;viewTeam='all';all();toast('이전 근무표로 되돌렸어요');
 });
 $('#undoClose').addEventListener('click',()=>{$('#undoBar').hidden=true;});
@@ -1924,8 +1950,48 @@ $('#btnLeave').addEventListener('click',e=>{
   const md=M();if(!S.people.some(p=>md.leave[p.id]!=null)){toast('먼저 표의 ‘세부 설정’에서 사용할 연월차 일수를 넣어 주세요( 사람별)');return;}
   runSolve(e.currentTarget,'넣는 중…',placeLeave);
 });
-$('#btnClearAuto').addEventListener('click',()=>{const md=M();for(const id in md.cells)md.cells[id]=md.cells[id].map(x=>(x==='n'||x==='a'||x==='b'||x==='c')?'':x);cleanRoles(md);all();toast('자동 배정한 근무를 비웠어요. 칠한 칸과 연월차는 그대로입니다');});
-$('#btnClearAll').addEventListener('click',e=>arm(e.currentTarget,()=>{delete S.months[mk()];all();toast(`${S.month}월 입력을 모두 지웠어요`);}));
+const isAutoCell=x=>x==='n'||x==='a'||x==='b'||x==='c';
+$('#btnClearAuto').addEventListener('click',()=>{
+  const md=M();if(!Object.values(md.cells).some(c=>c.some(isAutoCell))){toast(`${S.month}월은 비울 자동 배정이 없어요`);return;}
+  clearMonth(()=>{for(const id in md.cells)md.cells[id]=md.cells[id].map(x=>isAutoCell(x)?'':x);cleanRoles(md);},`${S.month}월 자동 배정을 비웠어요(심야·주간 모두). 칠한 칸과 연월차는 그대로예요.`);
+});
+/* 이 달 전부 지우기·자동 배정 비우기 → 지우기 전으로 복구: 지우기 직전 내용을 달마다 하나씩 이 브라우저에 보관(새로 고침해도 남음) */
+const TRASH_KEY='night-roster-trash';let trash={},undoTrash=null;
+try{const t=JSON.parse(localStorage.getItem(TRASH_KEY)||'{}');if(t&&typeof t==='object'&&!Array.isArray(t))trash=t;}catch(e){}
+function saveTrash(){
+  const ks=Object.keys(trash).sort((a,b)=>trash[b].at-trash[a].at);ks.slice(6).forEach(k=>delete trash[k]); // 최근 지운 6달까지만
+  try{localStorage.setItem(TRASH_KEY,JSON.stringify(trash));}catch(e){}
+}
+function hasInput(md,k){ // 그 달에 사람이 넣었거나 만든 내용이 있는지(빈 달이면 보관하지 않음)
+  if(!md)return false;
+  if(Object.values(md.cells||{}).some(c=>(c||[]).some(x=>x))||md.wdays!=null)return true;
+  const deep=o=>o!=null&&(typeof o==='object'?Object.values(o).some(deep):true);
+  if(['leave','targets','mins','dmins','rneed','dmax','rmax','tmins'].some(f=>deep(md[f])))return true;
+  const auto=md.prevAuto||{};if(Object.keys(md.prev||{}).some(id=>md.prev[id]&&auto[id]==null)||Object.keys(md.d1||{}).some(id=>md.d1[id]===false&&auto[id]==null))return true;
+  return (md.hol||[]).slice().sort((a,b)=>a-b).join()!==defaultHolidays(+k.slice(0,4),+k.slice(5)).join();
+}
+function trashOf(k){const t=trash[k];return t&&t.md&&S.people.some(p=>(t.md.cells||{})[p.id])?t:null;} // 지금 근무자와 이어지는 것만
+function drawRestore(){const t=trashOf(mk()),b=$('#btnRestore');b.hidden=!t;if(t)b.textContent=t.redo?'복구하기 전으로 되돌리기':'지우기 전으로 복구';}
+function restoreTrash(k){ // 보관한 내용과 지금 내용을 맞바꿈(복구를 잘못 눌러도 다시 되돌릴 수 있게)
+  const t=trashOf(k);if(!t)return;const cur=S.months[k],redo=!!t.redo;
+  if(hasInput(cur,k)&&!sameAfter(t,cur))trash[k]={md:clone(cur),at:Date.now(),redo:!redo};else delete trash[k];
+  S.months[k]=clone(t.md);S.year=+k.slice(0,4);S.month=+k.slice(5);saveTrash();
+  undoTrash=null;$('#undoBar').hidden=true;cleanRoles(M());all();
+  toast(redo?`${S.month}월을 복구하기 전 내용으로 되돌렸어요`:`${S.month}월 근무표를 지우기 전으로 복구했어요`);
+}
+const sameAfter=(t,md)=>!!(t&&Array.isArray(t.after)&&t.after.includes(JSON.stringify(md))); // 지운 뒤로 고친 것이 없는지
+function clearMonth(wipe,msg){ // 지우기 직전 내용을 보관하고 지운 뒤 되돌리기 안내를 띄움
+  const k=mk(),t=trashOf(k),chain=sameAfter(t,S.months[k]); // 비운 뒤 고친 것 없이 또 지우면 처음 보관한 내용을 그대로 둠
+  undoState=JSON.stringify(S);undoTrash=chain?null:{k,st:undoState};
+  if(!chain)trash[k]={md:clone(S.months[k]),at:Date.now()};
+  wipe();all();const a=JSON.stringify(S.months[k]),l=trash[k].after||(trash[k].after=[]);if(!l.includes(a))l.push(a);saveTrash();
+  $('#undoMsg').textContent=msg;const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);
+}
+$('#btnRestore').addEventListener('click',()=>restoreTrash(mk()));
+$('#btnClearAll').addEventListener('click',e=>arm(e.currentTarget,()=>{
+  const k=mk(),had=hasInput(S.months[k],k);if(!had){toast(`${S.month}월은 지울 내용이 없어요`);return;}
+  clearMonth(()=>{delete S.months[k];},`${S.month}월 입력을 모두 지웠어요(심야·주간 모두).`);
+}));
 $('#btnFresh').addEventListener('click',e=>arm(e.currentTarget,()=>{
   S={v:1,year:S.year,month:S.month,defaultPref:S.defaultPref,teams:[],people:[],months:{},sample:false,roles:S.roles,defaults:S.defaults||defaultDefaults()};
   newTeam(nextTeamName(),'night');newTeam(nextTeamName(),'day');viewTeam='all';{const m=mode;mode='home';solve();assignRoles();mode=m;}
@@ -1969,7 +2035,7 @@ gw.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',()=>{if(painting){painting=null;assignRoles(true);render();persistU();}});
 gw.addEventListener('click',e=>{
   const hd=e.target.closest('th[data-hd]');
-  if(hd){const d=+hd.dataset.hd,md=M(),i=md.hol.indexOf(d);if(i>=0)md.hol.splice(i,1);else{md.hol.push(d);md.hol.sort((a,b)=>a-b);}all();toast(`${S.month}/${d} ${i>=0?'공휴일 해제':'공휴일 지정'} · 기준 근무일수 ${cal().workdays}일`);return;}
+  if(hd){const d=+hd.dataset.hd,md=M(),i=md.hol.indexOf(d);if(i>=0)md.hol.splice(i,1);else{md.hol.push(d);md.hol.sort((a,b)=>a-b);}all();toast(`${S.month}/${d} ${i>=0?'공휴일 해제':'공휴일 지정'} · 기준 근무일수 ${cal().workdays}일${md.wdays!=null?'(직접 정한 값 그대로)':''}`);return;}
   if(lastPtr==='mouse')return;
   const td=e.target.closest('td.c');if(td){if(startPaint(td)!==null){assignRoles(true);render();}persistU();}
 });
@@ -3443,7 +3509,7 @@ function cloudAuto(){ // 바뀐 내용을 지금 쓰는 저장에 6초 뒤 자�
 }
 const CLOUD_MAX=240000;
 function memberSnap(){ // 팀원정보 창의 정보만(근무표 칸은 빼고 이번 달 필휴만)
-  const md=M(),cur={pil:{},leave:{},d1:{},prev:{},targets:{}};
+  const md=M(),cur={pil:{},leave:{},d1:{},prev:{},targets:{},wdays:md.wdays!=null?md.wdays:null};
   S.people.forEach(p=>{const d=pilDays(md,p);if(d.length)cur.pil[p.id]=d;if(md.leave[p.id]!=null)cur.leave[p.id]=md.leave[p.id];if(md.d1[p.id]===false)cur.d1[p.id]=false;
     if(md.prev[p.id])cur.prev[p.id]=md.prev[p.id];if(md.targets[p.id])cur.targets[p.id]=clone(md.targets[p.id]);});
   return {app:'geunmuzza-members',v:1,year:S.year,month:S.month,defaultPref:S.defaultPref,roles:clone(S.roles),defaults:clone(S.defaults),leaveBasis:S.leaveBasis||'hire',
@@ -3456,6 +3522,7 @@ function applyMemberSnap(o){ // 팀원정보를 불러와 지금 근무표에 �
   for(const k in (S.sample?{}:S.months)){const md=clone(S.months[k]);['cells','role','leave','prev','d1','targets','prevAuto'].forEach(f=>{if(md[f])for(const id in md[f])if(!keep.has(id))delete md[f][id];});ns.months[k]=md;}
   S=normalize(ns);
   const md=M(),c=o.cur||{};
+  if('wdays' in c){if(c.wdays!=null)md.wdays=c.wdays;else delete md.wdays;} // 직접 정한 근무일수(예전 저장에는 없음)
   S.people.forEach(p=>{
     md.cells[p.id]=md.cells[p.id].map(x=>x==='P'?'':x);(c.pil&&c.pil[p.id]||[]).forEach(d=>{if(d>=1&&d<=md.cells[p.id].length)md.cells[p.id][d-1]='P';});
     if(c.leave&&c.leave[p.id]!=null)md.leave[p.id]=c.leave[p.id];else delete md.leave[p.id];
