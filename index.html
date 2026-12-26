@@ -559,6 +559,7 @@ select,input[type=text],input[type=number]{background:#141416;border-color:var(-
 .fwbox{border:2px solid var(--bad);border-radius:18px;box-shadow:0 0 0 6px rgba(255,81,71,.18),0 24px 60px rgba(0,0,0,.6)}
 .fwbox h3{color:var(--bad)}
 .finwarn{background:rgba(6,6,8,.72)}
+.donecloud{margin:0;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.donecloud:empty{display:none}.donecloud.ok{color:var(--fg);border-color:var(--accent)}.donecloud.bad{color:var(--bad)}
 .pvov{position:fixed;inset:0;z-index:78;background:rgba(6,6,8,.72);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) 10px max(10px,env(safe-area-inset-bottom,0px))}
 .pvov[hidden]{display:none!important}
 body.pvon{overflow:hidden}body.pvon .toast{z-index:90}
@@ -896,6 +897,7 @@ table.mem input.madd{width:220px}
       <div><small>완성된 근무표</small><h2 id="doneTitle">근무표</h2></div>
     </div>
     <p class="donewarn" id="doneWarn" hidden></p>
+    <p class="donecloud" id="doneCloud" role="status"></p>
     <div class="donesave">
       <span>어떻게 저장할까요?</span>
       <button id="btnXlsx" type="button" class="primary">📊 엑셀로 저장</button>
@@ -3245,11 +3247,31 @@ async function showDone(){
   const v=validate(),n=v.issues.length;
   $('#doneTitle').textContent=`${S.year}년 ${S.month}월 ${mode==='day'?'주간':'심야'} 근무표`;
   $('#doneWarn').hidden=!n;$('#doneWarn').textContent=n?`⚠ 규칙이 충족되지 않은 곳 ${n}건이 남아 있어요. 고치려면 ‘← 돌아가서 수정’을 눌러 주세요.`:'';
+  if(!S.sample){(S.fin=S.fin||{})[mk()]=Object.assign({},S.fin[mk()],{[mode]:finPack(M(),mode)});finTrim();persist();}
+  finSave(false);
   const img=$('#doneImg');img.removeAttribute('src');$('#doneLoading').hidden=false;
   try{try{await document.fonts.ready;}catch(e){}const blob=await buildPng();if(doneUrl)URL.revokeObjectURL(doneUrl);doneUrl=URL.createObjectURL(blob);img.src=doneUrl;}
   catch(err){toast('미리보기를 만들지 못했어요');}
   finally{$('#doneLoading').hidden=true;}
 }
+function finMsg(cls,h){const e=$('#doneCloud');e.className='donecloud '+cls;e.innerHTML=h;}
+async function finSave(make){ // 완성한 근무표를 계정에 저장. 저장이 아직 없으면 처음 한 번 새로 만듦
+  const web=cloudWho!=='Claude 계정',mon=`${S.month}월 ${mode==='day'?'주간':'심야'}`;
+  if(S.sample){finMsg('','예시 근무표는 계정에 저장하지 않아요.');return;}
+  if(!cloudCol){finMsg('',window.SB_URL?'💾 이 브라우저에 저장돼 다음 달 근무표로 이어져요. 로그인하면 다른 폰·PC에서도 이어서 짤 수 있어요.':'💾 이 브라우저에 저장돼 다음 달 근무표로 이어져요.');return;}
+  if(cloudCur&&cloudStale){finMsg('bad','다른 기기에서 더 새로 저장한 내용이 있어 계정에 저장하지 않았어요. ☁ 내 저장함에서 불러오거나 덮어써 주세요.');return;}
+  if(!cloudCur&&!cloudNone&&!make){finMsg('','이 팀은 아직 계정에 저장하지 않았어요. <button type="button" class="sm2" id="finMake">☁ 내 계정에 저장</button>');return;}
+  finMsg('','☁ 내 계정에 저장하는 중…');clearTimeout(cloudT);
+  for(let i=0;i<50&&cloudBusy;i++)await new Promise(r=>setTimeout(r,200));
+  let ok=false;
+  if(cloudCur){cloudBusy=true;
+    try{await finPull(cloudCur,cloudCurAt);const js=cloudPayload(),at=new Date().toISOString();if(js){await cloudCol.doc(cloudCur).set({name:cloudCurName,savedAt:at,state:js});cloudLastJs=js;setCloudCur(cloudCur,cloudCurName,at);ok=true;}}catch(e){}
+    finally{cloudBusy=false;}
+  }else ok=await cloudWrite(uid()+Date.now().toString(36),cloudDefaultName());
+  if(ok)finMsg('ok',`☁ ${mon} 근무표를 내 계정에 저장했어요. ${web?'같은 계정으로 로그인하면':'같은 Claude 계정으로 열면'} 다른 폰·PC에서도 다음 달로 이어져요.`);
+  else finMsg('bad','계정에 저장하지 못했어요. 이 브라우저에는 저장돼 있어요. <button type="button" class="sm2" id="finMake">다시 저장</button>');
+}
+$('#doneCloud').addEventListener('click',e=>{if(e.target.id==='finMake')finSave(true);});
 function leaveDone(){doneOn=false;all();$('#finishBar').scrollIntoView({block:'center'});}
 $('#btnFinish').addEventListener('click',askFinish);
 $('#btnDoneBack').addEventListener('click',leaveDone);
@@ -3585,27 +3607,72 @@ function cloudAuto(){ // 바뀐 내용을 지금 쓰는 저장에 6초 뒤 자�
   if(!cloudCol||!cloudCur||cloudStale||S.sample)return;
   clearTimeout(cloudT);cloudT=setTimeout(async()=>{
     if(cloudBusy){cloudAuto();return;}
-    const js=cloudPayload();if(!js||js===cloudLastJs)return;
-    cloudBusy=true;const at=new Date().toISOString();
-    try{await cloudCol.doc(cloudCur).set({name:cloudCurName,savedAt:at,state:js});cloudLastJs=js;setCloudCur(cloudCur,cloudCurName,at);if(memOn)renderMem();}
+    let js=cloudPayload();if(!js||js===cloudLastJs)return;
+    cloudBusy=true;
+    try{await finPull(cloudCur,cloudCurAt);js=cloudPayload();const at=new Date().toISOString();if(!js)return;await cloudCol.doc(cloudCur).set({name:cloudCurName,savedAt:at,state:js});cloudLastJs=js;setCloudCur(cloudCur,cloudCurName,at);if(memOn)renderMem();}
     catch(e){if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 차서 자동 저장하지 못했어요');}
     finally{cloudBusy=false;}
   },6000);
 }
 const CLOUD_MAX=240000;
-function memberSnap(){ // 팀원정보 창의 정보만(근무표 칸은 빼고 이번 달 필휴만)
+/* 완성한 근무표: ‘근무표 완성’을 누를 때 달·파트별로 보관해 팀원정보와 함께 계정에 저장(다른 기기에서도 다음 달로 이어짐) */
+const FIN_MAX=6,FIN_P=['leave','prev','d1','targets'],FIN_T=['mins','dmins','dmax','rneed','rmax','tmins'];
+const finPeople=m=>S.people.filter(p=>partOf(p)===m);
+function finCells(md,p){return (md.cells&&md.cells[p.id]||[]).map(x=>x||'.').join('');}
+function finRoles(md,p){const r=[];(md.role&&md.role[p.id]||[]).forEach((x,d)=>{if(x)r.push([d,x]);});return r;}
+function finPack(md,m){
+  const f={at:new Date().toISOString(),hol:clone(md.hol||[]),wdays:md.wdays!=null?md.wdays:null,c:{},r:{},p:{},t:{}};
+  finPeople(m).forEach(p=>{f.c[p.id]=finCells(md,p);const r=finRoles(md,p);if(r.length)f.r[p.id]=r;
+    FIN_P.forEach(k=>{if(md[k]&&md[k][p.id]!=null)(f.p[k]=f.p[k]||{})[p.id]=clone(md[k][p.id]);});});
+  S.teams.filter(t=>teamPart(t)===m).forEach(t=>FIN_T.forEach(k=>{if(md[k]&&md[k][t.id]!=null)(f.t[k]=f.t[k]||{})[t.id]=clone(md[k][t.id]);}));
+  return f;
+}
+function finTrim(){const F=S.fin||(S.fin={});Object.keys(F).sort().slice(0,-FIN_MAX).forEach(k=>delete F[k]);}
+const finWorked=(md,m)=>!!md&&finPeople(m).some(p=>(md.cells&&md.cells[p.id]||[]).some(isWork)); // 이 기기에 짜 둔 근무가 있는지
+function finSame(md,m,f){ // 이 기기의 근무표가 보관한 완성본 그대로인지(고친 것이 없는지)
+  if(!md||!f)return false;const ps=finPeople(m).filter(p=>f.c[p.id]!=null);
+  return ps.length>0&&ps.every(p=>finCells(md,p)===f.c[p.id]&&JSON.stringify(finRoles(md,p))===JSON.stringify(f.r[p.id]||[]));
+}
+function finPut(k,m,f){ // 완성본을 그 달 근무표에 넣음
+  const D=dim(+k.slice(0,4),+k.slice(5)),ps=finPeople(m).filter(p=>typeof f.c[p.id]==='string'&&f.c[p.id].length===D);if(!ps.length)return false;
+  const md=S.months[k]||(S.months[k]={hol:clone(f.hol||[]),cells:{},mins:{},prev:{},d1:{},leave:{},ran:{}});
+  if(!['night','day'].some(x=>finWorked(md,x))){md.hol=clone(f.hol||[]);if(f.wdays!=null)md.wdays=f.wdays;else delete md.wdays;}
+  md.role=md.role||{};
+  ps.forEach(p=>{md.cells[p.id]=[...f.c[p.id]].map(x=>x==='.'?'':x);const r=Array(D).fill('');(f.r[p.id]||[]).forEach(([d,x])=>{r[d]=x;});md.role[p.id]=r;
+    FIN_P.forEach(q=>{md[q]=md[q]||{};const v=f.p[q]&&f.p[q][p.id];if(v!=null)md[q][p.id]=clone(v);else delete md[q][p.id];});});
+  S.teams.filter(t=>teamPart(t)===m).forEach(t=>FIN_T.forEach(q=>{md[q]=md[q]||{};const v=f.t[q]&&f.t[q][t.id];if(v!=null)md[q][t.id]=clone(v);else delete md[q][t.id];}));
+  if(!md.ran)md.ran={};md.ran[m]=true;return true;
+}
+function finMerge(F,fill){ // 계정의 완성본을 받아들임. 이 기기에서 따로 고친 근무표는 덮지 않음. fill이면 비어 있는 달도 채움
+  let n=0;S.fin=S.fin||{};
+  for(const k in (F||{})){if(!/^\d{4}-\d{2}$/.test(k))continue;
+    for(const m of ['night','day']){const f=F[k][m];if(!f||!f.c||!f.at)continue;const old=(S.fin[k]||{})[m],newer=!old||f.at>old.at,md=S.months[k],empty=!finWorked(md,m);
+      if(newer){if(empty||finSame(md,m,old)){if(finPut(k,m,f))n++;}(S.fin[k]=S.fin[k]||{})[m]=clone(f);}
+      else if(fill&&empty&&finPut(k,m,old))n++;}}
+  finTrim();return n;
+}
+async function finPull(id,at){ // 저장하기 전에: 다른 기기에서 그사이 완성한 근무표가 있으면 먼저 합쳐서 지워지지 않게 함
+  const d=await cloudCol.doc(id).get();if(!d.exists)return;const v=d.data();if(at&&!(v.savedAt>at))return;
+  let st;try{st=JSON.parse(v.state);}catch(e){return;}
+  if(finMerge(st.fin,false)){const a=document.activeElement;if(!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))&&!doneOn)all();}
+}
+function memberSnap(){ // 팀원정보와 이번 달 필휴, 그리고 완성한 근무표
   const md=M(),cur={pil:{},leave:{},d1:{},prev:{},targets:{},wdays:md.wdays!=null?md.wdays:null};
   S.people.forEach(p=>{const d=pilDays(md,p);if(d.length)cur.pil[p.id]=d;if(md.leave[p.id]!=null)cur.leave[p.id]=md.leave[p.id];if(md.d1[p.id]===false)cur.d1[p.id]=false;
     if(md.prev[p.id])cur.prev[p.id]=md.prev[p.id];if(md.targets[p.id])cur.targets[p.id]=clone(md.targets[p.id]);});
   return {app:'geunmuzza-members',v:1,year:S.year,month:S.month,defaultPref:S.defaultPref,roles:clone(S.roles),defaults:clone(S.defaults),leaveBasis:S.leaveBasis||'hire',
-    teams:clone(S.teams),people:clone(S.people),cur};
+    teams:clone(S.teams),people:clone(S.people),cur,fin:clone(S.fin||{})};
 }
-function cloudPayload(){const js=JSON.stringify(memberSnap());return js.length>CLOUD_MAX?null:js;}
-function applyMemberSnap(o){ // 팀원정보를 불러와 지금 근무표에 넣음. 같은 근무자의 근무표 칸은 그대로 둠
+function cloudPayload(){const o=memberSnap();let js=JSON.stringify(o);
+  while(js.length>CLOUD_MAX&&Object.keys(o.fin).length){delete o.fin[Object.keys(o.fin).sort()[0]];js=JSON.stringify(o);} // 너무 크면 오래된 완성본부터 뺌
+  return js.length>CLOUD_MAX?null:js;}
+function applyMemberSnap(o,fill){ // 팀원정보를 불러와 지금 근무표에 넣음. 같은 근무자의 근무표 칸은 그대로 두고, 완성한 근무표를 합침
   const ns={v:1,year:o.year,month:o.month,defaultPref:o.defaultPref||"2",teams:o.teams||[],people:o.people||[],roles:o.roles||defaultRoles(),defaults:o.defaults||defaultDefaults(),leaveBasis:o.leaveBasis||'hire',months:{}};
   const keep=new Set(ns.people.map(p=>p.id));
   for(const k in (S.sample?{}:S.months)){const md=clone(S.months[k]);['cells','role','leave','prev','d1','targets','prevAuto'].forEach(f=>{if(md[f])for(const id in md[f])if(!keep.has(id))delete md[f][id];});ns.months[k]=md;}
-  S=normalize(ns);
+  ns.fin={};const lf=S.sample?{}:(S.fin||{}); // 이 기기의 완성본 중 같은 근무자 것만 남김
+  for(const k in lf)for(const m in lf[k]){const f=clone(lf[k][m]);for(const id in f.c)if(!keep.has(id)){delete f.c[id];delete f.r[id];}if(Object.keys(f.c).length)(ns.fin[k]=ns.fin[k]||{})[m]=f;}
+  S=normalize(ns);finMerge(o.fin,fill);
   const md=M(),c=o.cur||{};
   if('wdays' in c){if(c.wdays!=null)md.wdays=c.wdays;else delete md.wdays;} // 직접 정한 근무일수(예전 저장에는 없음)
   S.people.forEach(p=>{
@@ -3616,8 +3683,9 @@ function applyMemberSnap(o){ // 팀원정보를 불러와 지금 근무표에 �
     if(c.targets&&c.targets[p.id])md.targets[p.id]=clone(c.targets[p.id]);else delete md.targets[p.id];
   });
   cleanRoles(md);md.ran={};
+  const fk=(S.fin||{})[mk()]||{};['night','day'].forEach(m=>{if(finSame(md,m,fk[m]))md.ran[m]=true;}); // 완성본 그대로면 다시 실행하지 않아도 됨
 }
-function cloudSummary(st){const nT=(st.teams||[]).length,nP=(st.people||[]).length;return `팀 ${nT}개 · ${nP}명 · ${st.year}년 ${st.month}월 ${st.app==='geunmuzza-members'?'팀원정보':'근무표(예전 저장)'}`;}
+function cloudSummary(st){const nT=(st.teams||[]).length,nP=(st.people||[]).length;return `팀 ${nT}개 · ${nP}명 · ${st.year}년 ${st.month}월 ${st.app==='geunmuzza-members'?'팀원정보':'근무표(예전 저장)'}${st.fin&&Object.keys(st.fin).length?` · 완성한 근무표 ${Object.keys(st.fin).sort().slice(-3).map(k=>+k.slice(5)+'월').join('·')}${Object.keys(st.fin).length>3?' 등':''}`:''}`;}
 function cloudDefaultName(){const ts=S.teams.map(t=>t.name).slice(0,3).join('·')||'우리 팀';return `${ts} (${S.month}월)`.slice(0,40);}
 const fmtWhen=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 async function cloudRefresh(){
@@ -3645,7 +3713,7 @@ function drawCloud(){
     `<section><h4>지금 팀원정보 저장하기</h4>`+
     (sampleNow?'<p class="cloudmsg">지금은 예시 팀이에요. 그대로 저장하면 예시를 고쳐 쓴 지금 내용이 내 팀원정보로 저장돼요.</p>':'')+
     (`<div class="cloudnew"><input id="cloudName" maxlength="40" value="${esc(cloudDefaultName())}" aria-label="저장 이름"><button type="button" class="primary" data-cl="new"${cloudBusy?' disabled':''}>새로 저장</button></div>`)+
-    `<p class="note"><b>팀원정보만</b> 저장해요: 팀·근무자 명단과 심야/주간, 입사일·보유·사용 연차, 사람별 세부 설정(선호 근무형태·역할·근무 횟수 등), 팀 인원·기본 설정, 그리고 이번 달의 필휴일·쓸 연월차·1일 근무·전월 연속이에요. 짜 놓은 근무표(N·A·B·C 칸)는 저장하지 않아요. 불러오면 이 정보를 바탕으로 ‘근무표 만들기 실행’을 눌러 근무표를 짜면 돼요. 같은 계정으로 로그인해 이 링크를 열면 다른 폰·PC에서도 불러올 수 있고, ${cloudWho==='Claude 계정'?'다른 사람(이 페이지 주인 포함)은 볼 수 없어요.':'다른 사용자는 볼 수 없어요(<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>).'}</p></section>`+
+    `<p class="note"><b>팀원정보와 완성한 근무표</b>를 저장해요: 팀·근무자 명단과 심야/주간, 입사일·보유·사용 연차, 사람별 세부 설정(선호 근무형태·역할·근무 횟수 등), 팀 인원·기본 설정, 그리고 이번 달의 필휴일·쓸 연월차·1일 근무·전월 연속이에요. <b>‘근무표 완성’을 누른 근무표</b>도 최근 6개 달까지 함께 저장돼, 다른 기기에서도 전월 연속 근무가 다음 달로 이어져요. 완성하지 않은 근무표는 저장하지 않아요. 같은 계정으로 로그인해 이 링크를 열면 다른 폰·PC에서도 불러올 수 있고, ${cloudWho==='Claude 계정'?'다른 사람(이 페이지 주인 포함)은 볼 수 없어요.':'다른 사용자는 볼 수 없어요(<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>).'}</p></section>`+
     `<section><h4>저장한 팀원정보</h4>${body}</section>`+
     `<section><h4>파일로 옮기기</h4><div class="cloudnew"><button type="button" class="sm2" data-cl="export">팀원정보 파일로 내보내기</button><button type="button" class="sm2" data-cl="import">파일에서 가져오기</button><input type="file" id="memImport" accept=".json,application/json" hidden></div>`+
     `<p class="note">Claude 링크와 홈페이지는 저장하는 곳이 달라요. 한쪽에서 ‘파일로 내보내기’를 한 뒤 다른 쪽에서 ‘파일에서 가져오기’를 하면 팀원정보를 옮길 수 있어요. 가져온 뒤 ‘새로 저장’을 누르면 그쪽 저장함에도 저장돼요.</p></section>`;
@@ -3654,7 +3722,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id!=='memImport')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   let st;try{st=JSON.parse(await f.text());}catch(err){toast('읽을 수 없는 파일이에요');return;}
   if(!st||st.app!=='geunmuzza-members'||!Array.isArray(st.teams)){toast('근무짜 팀원정보 파일이 아니에요');return;}
-  undoState=JSON.stringify(S);applyMemberSnap(st);viewTeam='all';clearRead();setCloudCur(null);cloudLastJs=null;
+  undoState=JSON.stringify(S);applyMemberSnap(st,true);viewTeam='all';clearRead();setCloudCur(null);cloudLastJs=null;
   if(mode!=='home'&&!S.teams.some(tInMode))mode='home';all();if(cloudCol)drawCloud();
   $('#undoMsg').textContent='팀원정보 파일을 가져왔어요. 가져오기 전 상태가 필요하면 되돌리세요.';const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);
   toast('팀원정보를 가져왔어요. ‘새로 저장’을 누르면 내 저장함에도 저장돼요');
@@ -3752,8 +3820,8 @@ function loadMemberRec(it,auto){ // 저장 하나를 불러옴. auto면 로그�
   let st;try{st=JSON.parse(it.state);}catch(err){return false;}
   if(!st||!Array.isArray(st.teams))return false;
   const wasSample=!!S.sample;if(!wasSample)undoState=JSON.stringify(S);
-  if(st.app==='geunmuzza-members')applyMemberSnap(st);else S=normalize(st);
-  viewTeam='all';clearRead();cloudLastJs=cloudPayload();cloudStale=false;cloudOffer=null;setCloudCur(it.id,it.name,it.savedAt);
+  if(st.app==='geunmuzza-members')applyMemberSnap(st,!auto);else S=normalize(st);
+  viewTeam='all';clearRead();cloudLastJs=JSON.stringify(st.fin||{})===JSON.stringify(S.fin||{})?cloudPayload():null;cloudStale=false;cloudOffer=null;setCloudCur(it.id,it.name,it.savedAt);
   if(mode!=='home'&&!S.teams.some(tInMode))mode='home';all();
   if(!wasSample){$('#undoMsg').textContent=`‘${it.name}’ 팀원정보를 불러왔어요. 불러오기 전 상태가 필요하면 되돌리세요.`;const ub=$('#undoBar');ub.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{ub.hidden=true;},15000);}
   toast(auto?`내 팀원정보 ‘${it.name}’을(를) 불러왔어요`:`‘${it.name}’을(를) 불러왔어요`);
@@ -3776,7 +3844,9 @@ async function cloudStart(col,who,key){ // 로그인한 사람의 저장함을 �
         if(!d.exists){setCloudCur(null);}
         else{const v=d.data();cloudCurName=v.name||cloudCurName;
           if(v.savedAt&&rec.at&&v.savedAt>rec.at){ // 다른 기기에서 더 새로 저장한 팀원정보 → 바로 불러옴
-            if(!loadMemberRec({id:rec.id,name:v.name,savedAt:v.savedAt,state:v.state},true)){cloudStale=true;toast(`다른 기기에서 ‘${cloudCurName}’에 더 새로 저장했어요. ☁ 내 저장함에서 불러오세요`);}}}
+            if(!loadMemberRec({id:rec.id,name:v.name,savedAt:v.savedAt,state:v.state},true)){cloudStale=true;toast(`다른 기기에서 ‘${cloudCurName}’에 더 새로 저장했어요. ☁ 내 저장함에서 불러오세요`);}}
+          else{let fs='{}';try{fs=JSON.stringify(JSON.parse(v.state).fin||{});}catch(e){}if(fs!==JSON.stringify(S.fin||{})){cloudLastJs=null;cloudAuto();}} // 로그인하기 전에 완성한 근무표가 있으면 올림
+          }
       }catch(e){}
     }
     if(!cloudCur){ // 이 기기에서 처음: 가장 최근 팀원정보를 찾음
