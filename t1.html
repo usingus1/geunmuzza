@@ -238,12 +238,13 @@ $('#jobs').addEventListener('click',async e=>{const b=e.target.closest('[data-ap
     await sb.from('receipt_jobs').update({applied_at:new Date().toISOString()}).eq('id',id);poll();
   }catch(x){status('결과를 넣지 못했어요: '+(x&&x.message||x),true);b.disabled=false;}});
 
-// ---------- 로그인 확인: 지금은 시험용 아이디만 ----------
+// ---------- 로그인 확인: 지금은 시험용 아이디와 관리자 계정만 ----------
 const gate=h=>{$('#gate').hidden=false;$('#app').hidden=true;$('#gateMsg').innerHTML=h;};
 function enter(u){
   if(!u){uid='';clearTimeout(timer);gate('시험용 아이디로 로그인해야 쓸 수 있어요. <a href="./" style="color:var(--accent)">근무짜에서 로그인하기</a>');return;}
-  if((u.app_metadata||{}).provider!=='email'){uid='';gate('지금은 시험용 아이디에서만 쓸 수 있어요. 근무짜에서 로그아웃한 뒤 시험용 아이디로 로그인해 주세요. <a href="./" style="color:var(--accent)">근무짜로 가기</a>');return;}
-  if(u.id===uid)return;uid=u.id;$('#acct').textContent='시험용 아이디 · '+((u.user_metadata||{}).name||'');$('#gate').hidden=true;$('#app').hidden=false;load();drawAll();poll();
+  const adm=(u.app_metadata||{}).admin===true;
+  if((u.app_metadata||{}).provider!=='email'&&!adm){uid='';gate('지금은 시험용 아이디에서만 쓸 수 있어요. 근무짜에서 로그아웃한 뒤 시험용 아이디로 로그인해 주세요. <a href="./" style="color:var(--accent)">근무짜로 가기</a>');return;}
+  if(u.id===uid)return;uid=u.id;$('#acct').textContent=(adm?'관리자 계정 · ':'시험용 아이디 · ')+((u.user_metadata||{}).name||'');$('#gate').hidden=true;$('#app').hidden=false;load();drawAll();poll();
 }
 if(!window.SB_URL)gate('로그인 설정이 없어요.');
 else{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onerror=()=>gate('로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
